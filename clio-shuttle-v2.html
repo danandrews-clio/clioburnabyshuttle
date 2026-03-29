@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#070910">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Clio Burnaby Shuttle</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:        #070910;
+    --surface:   #0d1117;
+    --card:      #111827;
+    --card-hi:   #141e2e;
+    --border:    rgba(255,255,255,.07);
+    --border-hi: rgba(0,112,224,.25);
+    --text:      #f8fafc;
+    --muted:     #64748b;
+    --faint:     #1e293b;
+    --blue:      #0070e0;
+    --blue-lo:   rgba(0,112,224,.1);
+    --blue-mid:  rgba(0,112,224,.18);
+    --green:     #10b981;
+    --green-lo:  rgba(16,185,129,.1);
+    --amber:     #f59e0b;
+    --amber-lo:  rgba(245,158,11,.1);
+    --red:       #ef4444;
+    --red-lo:    rgba(239,68,68,.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body { background: #070910; color: #f8fafc; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── animated gradient background ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,112,224,.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(1,28,55,.4) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+    animation: bgShift 20s ease-in-out infinite alternate;
+  }
+
+  /* ensure dark bg on iOS overscroll bounce */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none; z-index: 0;
+  }
+
+  @keyframes bgShift {
+    0%   { opacity: .8; }
+    100% { opacity: 1; }
+  }
+
+/* dot grid merged into body::before */
+
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 16px 100px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 12px; }
+
+  .header-logo { height: 28px; }
+
+  .header-divider {
+    width: 1px; height: 20px;
+    background: var(--border-hi);
+  }
+
+  .header-title {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .clock {
+    font-family: 'SF Mono', 'Menlo', 'Courier New', monospace;
+    font-size: 14px; font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .tracker-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: .5px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    text-decoration: none;
+    transition: all .2s;
+  }
+
+  .tracker-btn:hover { color: var(--text); border-color: rgba(0,112,224,.4); }
+
+  .tracker-btn .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red);
+    animation: pulse-dot 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: .4; transform: scale(.8); }
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 0 0 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+    letter-spacing: .3px;
+  }
+
+  .tab.active {
+    background: var(--card-hi);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.4), 0 0 0 1px var(--border-hi);
+  }
+
+  /* ── NO SERVICE BANNER ── */
+  .no-service-banner {
+    display: none;
+    background: #1a1000;
+    border: 1px solid rgba(245,158,11,.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 13px; color: var(--amber);
+    animation: fadeIn .3s ease;
+    line-height: 1.5;
+  }
+  .no-service-banner:not(.hidden) { display: block; }
+
+  /* ── MAIN CARD ── */
+  .next-card {
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: all .4s cubic-bezier(.4,0,.2,1);
+    animation: cardIn .4s cubic-bezier(.4,0,.2,1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .next-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .state-green {
+    background: linear-gradient(160deg, #0f1f18 0%, var(--card) 100%);
+    border: 1px solid rgba(16,185,129,.2);
+    box-shadow: 0 0 40px rgba(16,185,129,.06), 0 2px 12px rgba(0,0,0,.3);
+  }
+  .state-green::before { background: linear-gradient(90deg, transparent, rgba(16,185,129,.4), transparent); }
+
+  .state-blue {
+    background: linear-gradient(160deg, #0a1628 0%, var(--card) 100%);
+    border: 1px solid rgba(0,112,224,.2);
+    box-shadow: 0 0 40px rgba(0,112,224,.06), 0 2px 12px rgba(0,0,0,.3);
+  }
+  .state-blue::before { background: linear-gradient(90deg, transparent, rgba(0,112,224,.4), transparent); }
+
+  .state-amber {
+    background: linear-gradient(160deg, #1a1308 0%, var(--card) 100%);
+    border: 1px solid rgba(245,158,11,.2);
+    box-shadow: 0 0 40px rgba(245,158,11,.06), 0 2px 12px rgba(0,0,0,.3);
+  }
+  .state-amber::before { background: linear-gradient(90deg, transparent, rgba(245,158,11,.4), transparent); }
+
+  .state-muted {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  }
+
+/* removed legacy countdown layout */
+
+/* removed legacy countdown layout */
+
+  /* ── CARD INNER LAYOUT (Transit-style) ── */
+  .card-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px;
+  }
+
+  .card-route-line {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .card-route-line .arrow { color: var(--muted); font-weight: 300; }
+
+  .card-body {
+    display: flex; align-items: flex-end;
+    justify-content: space-between; gap: 12px;
+  }
+
+  .card-left { flex: 1; min-width: 0; }
+
+  .card-time {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-size: 34px; font-weight: 300;
+    letter-spacing: -1px; line-height: 1;
+  }
+
+  .card-detail {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: var(--muted);
+    margin-top: 7px; line-height: 1.5;
+  }
+
+  .card-detail strong { color: var(--text); font-weight: 600; }
+
+  .card-detail a {
+    color: var(--red) !important;
+    text-decoration: none; font-weight: 600; font-size: 11px;
+  }
+
+  .card-right { text-align: right; flex-shrink: 0; }
+
+  .card-mins {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-size: 52px; font-weight: 200;
+    letter-spacing: -3px; line-height: .9;
+    max-width: 120px; word-break: break-all;
+  }
+
+  .card-mins-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); display: block;
+    text-align: right; margin-top: 3px;
+  }
+
+  .card-footer {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-top: 16px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.06);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px;
+  }
+
+  .card-status {
+    display: flex; align-items: center; gap: 5px;
+    font-weight: 600; letter-spacing: .5px;
+  }
+
+  .card-status-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor; flex-shrink: 0;
+  }
+
+  .card-gps {
+    color: var(--red) !important;
+    text-decoration: none; font-weight: 600;
+  }
+
+  /* ── CARD ICON STATE (en route / no service) ── */
+  .card-icon-state {
+    text-align: center; padding: 24px 16px;
+  }
+
+  .card-icon-state-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+
+  .card-icon-state-title {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--text); margin-bottom: 6px;
+  }
+
+  .card-icon-state-sub {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.5;
+  }
+
+  /* ── NO SERVICE STATE ── */
+  .no-service {
+    text-align: center; padding: 20px 0;
+  }
+  .no-service-icon { font-size: 40px; margin-bottom: 12px; }
+  .no-service-title {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 18px; font-weight: 700;
+    color: var(--text); margin-bottom: 6px;
+  }
+  .no-service-sub {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; color: rgba(255,255,255,.55);
+    line-height: 1.5;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-card {
+    background: #0d1117;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 4px 0;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .section-card > .toggle-btn,
+  .section-card > .toggle-btn-secondary,
+  .section-card > .notify-btn,
+  .section-card > .wimc-toggle {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    margin: 0;
+  }
+
+  .section-card-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); opacity: .6;
+    padding: 12px 16px 6px;
+  }
+
+  #upcoming-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    opacity: .6;
+  }
+
+  /* ── TRIP ROWS ── */
+  .trip-row {
+    display: flex; align-items: center;
+    padding: 14px 16px;
+    border-radius: 0;
+    margin-bottom: 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    transition: all .2s;
+    gap: 12px;
+  }
+  .trip-row:last-child { border-bottom: none; }
+
+  .trip-row.is-next {
+    background: linear-gradient(135deg, #0f1f18, var(--card));
+    border-color: rgba(16,185,129,.2);
+    box-shadow: 0 0 20px rgba(16,185,129,.04);
+  }
+
+  .trip-row.is-next-pm {
+    background: linear-gradient(135deg, #0a1628, var(--card));
+    border-color: rgba(0,112,224,.2);
+    box-shadow: 0 0 20px rgba(0,112,224,.04);
+  }
+
+  .trip-row.is-past { opacity: .25; }
+
+  .trip-time {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-size: 18px; font-weight: 200;
+    color: var(--text);
+    min-width: 76px;
+    letter-spacing: -.5px;
+  }
+
+  .trip-arrow { color: var(--muted); font-size: 12px; opacity: .4; }
+
+  .trip-dest {
+    flex: 1; min-width: 0;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; color: var(--text);
+    font-weight: 600;
+  }
+
+  .trip-dest strong { display: block; }
+
+  .trip-dest span,
+  .trip-dest small {
+    font-size: 11px; color: var(--muted);
+    font-weight: 400; display: block;
+    white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── MINI RING ── */
+  .trip-mini-bar { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .trip-mini-bar svg { width: 24px; height: 24px; transform: rotate(-90deg); }
+  .mini-bg   { fill: none; stroke: rgba(255,255,255,.05); stroke-width: 3; }
+  .mini-fill { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 88; transition: stroke-dashoffset .8s ease; }
+  .mini-label { font-family: 'SF Mono', 'Menlo', 'Courier New', monospace; font-size: 11px; color: var(--muted); }
+
+  /* ── TRIP BADGE ── */
+  .trip-badge {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px; border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .badge-next-am { background: rgba(16,185,129,.15); color: var(--green); }
+  .badge-next-pm { background: rgba(0,112,224,.15); color: var(--blue); }
+  .badge-past    { background: var(--faint); color: var(--muted); }
+  .badge-soon    { background: rgba(245,158,11,.12); color: var(--amber); }
+
+  /* ── BUS SECTION ── */
+  .bus-section {
+    margin-top: 6px;
+    background: #0d1117;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 16px;
+    padding: 16px;
+    animation: fadeIn .3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .bus-header {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  #bus-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .bus-station-pill {
+    display: flex; align-items: center; gap: 5px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; font-weight: 500;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+  }
+
+  .bus-station-pill::before { content: '📍'; font-size: 10px; }
+
+  .bus-card {
+    display: flex; align-items: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    gap: 12px;
+    transition: all .2s;
+  }
+
+  .bus-card.bus-featured {
+    background: linear-gradient(135deg, #0f1f18, var(--card));
+    border-color: rgba(16,185,129,.2);
+    box-shadow: 0 0 20px rgba(16,185,129,.04);
+  }
+
+  .bus-card.bus-primary {
+    background: linear-gradient(135deg, #0a1628, var(--card));
+    border-color: rgba(0,112,224,.2);
+    box-shadow: 0 0 20px rgba(0,112,224,.04);
+  }
+
+  .bus-card.bus-catch-up {
+    background: linear-gradient(135deg, #1a1308, var(--card));
+    border-color: rgba(245,158,11,.2);
+  }
+
+  .bus-icon { font-size: 22px; flex-shrink: 0; }
+
+  .bus-info { flex: 1; min-width: 0; }
+
+  .bus-time {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-size: 26px; font-weight: 200;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .bus-route {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .bus-countdown {
+    text-align: right; flex-shrink: 0;
+  }
+
+  .bus-countdown .mins {
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    font-size: 32px; font-weight: 200;
+    color: var(--blue);
+    line-height: 1;
+    display: block;
+    letter-spacing: -1px;
+  }
+
+  .bus-countdown .unit {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .bus-transfer-note {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; color: var(--muted);
+    padding: 8px 4px 0;
+    line-height: 1.5;
+    opacity: .6;
+  }
+
+  /* ── CATCH UP BANNER ── */
+  .catch-up-banner {
+    display: none;
+    background: #1a1200;
+    border: 1px solid rgba(245,158,11,.4);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 12px 0;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    box-shadow: 0 0 24px rgba(245,158,11,.08);
+  }
+  .catch-up-banner.visible { display: block; }
+  .catchup-title {
+    font-size: 15px; font-weight: 700;
+    color: #f59e0b; display: block; margin-bottom: 4px;
+  }
+  .catchup-sub {
+    font-size: 12px; font-weight: 400;
+    color: rgba(245,158,11,.7); display: block; line-height: 1.4;
+  }
+
+  /* ── MIDDAY BANNER ── */
+  .bus-midday-banner {
+    display: none;
+    background: rgba(0,112,224,.06);
+    border: 1px solid rgba(0,112,224,.15);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: var(--blue);
+  }
+  .bus-midday-banner.visible { display: block; }
+
+  /* ── WALK TIP ── */
+  .walk-tip {
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .walk-tip-toggle {
+    width: 100%; padding: 14px 16px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    background: transparent; border: none;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted);
+    cursor: pointer; transition: color .2s;
+    letter-spacing: .2px;
+  }
+
+  .walk-tip-toggle:hover { color: var(--text); }
+  .walk-tip-toggle.open { color: var(--text); }
+  .walk-tip-toggle .arrow { font-size: 10px; transition: transform .2s; }
+  .walk-tip-toggle.open .arrow { transform: rotate(180deg); }
+
+  .walk-tip-body { display: none; padding: 0 16px 16px; }
+  .walk-tip-body.open { display: block; }
+
+  .walk-step {
+    display: flex; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .walk-step:last-of-type { border-bottom: none; }
+  .walk-step-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .walk-step-text {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; color: var(--muted);
+    line-height: 1.5;
+  }
+  .walk-step-text strong { color: var(--text); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  /* ── TOGGLE BUTTONS ── */
+  .toggle-btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer; transition: all .2s;
+  }
+  .toggle-btn:hover { border-color: rgba(0,112,224,.3); color: var(--text); }
+
+  /* ── FULL SCHEDULE ── */
+  .full-schedule { display: none; margin-top: 8px; }
+  .full-schedule.open { display: block; }
+
+  .full-table {
+    width: 100%; border-collapse: collapse;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  }
+  .full-table th {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,.4); padding: 10px 14px;
+    text-align: left; border-bottom: 1px solid rgba(255,255,255,.07);
+    background: #0d1117;
+  }
+  .full-table td {
+    padding: 10px 14px; font-size: 13px; color: rgba(255,255,255,.5);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    background: #0d1117;
+  }
+  .col-hl    { color: var(--green) !important; font-family: 'SF Mono', 'Menlo', 'Courier New', monospace; font-weight: 500; }
+  .col-hl-pm { color: var(--blue)  !important; font-family: 'SF Mono', 'Menlo', 'Courier New', monospace; font-weight: 500; }
+
+  /* ── SECONDARY BUTTON ── */
+  .toggle-btn-secondary {
+    width: 100%; margin-top: 8px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 10px;
+    color: rgba(255,255,255,.65);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s;
+    white-space: normal; text-align: center;
+    line-height: 1.4;
+  }
+  .toggle-btn-secondary:hover { color: rgba(255,255,255,.9); border-color: rgba(255,255,255,.3); }
+  .toggle-btn-secondary:hover { border-color: var(--muted); color: var(--text); opacity: 1; }
+  .full-schedule-secondary { display: none; margin-top: 6px; }
+  .full-schedule-secondary.open { display: block; }
+
+  /* ── LAST BUS WARNING ── */
+  .last-bus-warning {
+    display: none;
+    background: rgba(239,68,68,.06);
+    border: 1px solid rgba(239,68,68,.18);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: var(--red);
+    align-items: center; gap: 8px;
+  }
+  .last-bus-warning.visible { display: flex; }
+  .last-bus-warning strong { color: var(--red); font-weight: 700; }
+
+  /* ── NOTIFICATION BUTTON ── */
+  .notify-btn {
+    width: 100%; margin-top: 8px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .3px;
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+  }
+  .notify-btn:hover { border-color: rgba(16,185,129,.3); color: var(--text); }
+  .notify-btn.active { border-color: var(--green); color: var(--green); background: var(--green-lo); }
+
+  /* ── RESUME NOTICE ── */
+  .resume-notice {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 6px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; color: rgba(255,255,255,.6);
+    line-height: 1.6;
+  }
+  .resume-notice.visible { display: block; }
+  .resume-notice strong { color: var(--text); font-weight: 600; }
+
+  /* ── WILL I MAKE IT ── */
+  .wimc-section { margin-top: 20px; }
+
+  .wimc-toggle {
+    width: 100%; padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center;
+    justify-content: center; gap: 8px;
+    letter-spacing: .3px;
+  }
+  .wimc-toggle:hover { border-color: rgba(0,112,224,.3); color: var(--text); }
+
+  .wimc-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+    margin-top: 6px;
+  }
+  .wimc-panel.open { display: block; }
+
+  .wimc-label {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; color: rgba(255,255,255,.5);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+
+  .wimc-options {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 14px;
+  }
+
+  .wimc-option {
+    padding: 12px 10px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 10px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: rgba(255,255,255,.8);
+    cursor: pointer; transition: all .2s;
+    text-align: center; line-height: 1.4;
+  }
+  .wimc-option:hover { border-color: rgba(0,112,224,.4); color: var(--text); background: rgba(0,112,224,.06); }
+  .wimc-option.selected { border-color: var(--blue); color: var(--blue); background: var(--blue-lo); }
+  .wimc-option small { font-size: 11px; color: rgba(255,255,255,.45); font-weight: 400; display: block; margin-top: 3px; }
+
+  .wimc-result {
+    border-radius: 12px; padding: 16px;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 13px; line-height: 1.6;
+    display: none;
+  }
+  .wimc-result.visible { display: block; }
+  .wimc-result.go-gilmore   { background: var(--green-lo); border: 1px solid rgba(16,185,129,.2); color: var(--green); }
+  .wimc-result.go-brentwood { background: var(--blue-lo);  border: 1px solid rgba(0,112,224,.2);  color: var(--blue); }
+  .wimc-result.take-bus     { background: var(--blue-lo);  border: 1px solid rgba(0,112,224,.2);  color: var(--blue); }
+  .wimc-result.wait-shuttle { background: var(--green-lo); border: 1px solid rgba(16,185,129,.2); color: var(--green); }
+  .wimc-result.toss-up      { background: var(--amber-lo); border: 1px solid rgba(245,158,11,.2); color: var(--amber); }
+
+  .wimc-result-icon  { font-size: 22px; margin-bottom: 6px; display: block; }
+  .wimc-result-title { font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 15px; font-weight: 700; display: block; margin-bottom: 4px; }
+  .wimc-result-sub   { font-size: 12px; opacity: .85; line-height: 1.5; }
+
+  /* ── SUSPENDED / RESUMED ── */
+  .suspended-banner {
+    display: none;
+    background: rgba(245,158,11,.06);
+    border: 1px solid rgba(245,158,11,.2);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    gap: 12px; align-items: flex-start;
+  }
+  .suspended-banner.visible { display: flex; }
+  .sb-icon { font-size: 20px; flex-shrink: 0; }
+  .sb-text { flex: 1; }
+  .sb-title { font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 2px; }
+  .sb-sub   { font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  .resumed-notice {
+    display: none;
+    background: var(--green-lo);
+    border: 1px solid rgba(16,185,129,.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: var(--green);
+    align-items: center; gap: 8px;
+  }
+  .resumed-notice.visible { display: flex; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 12px; color: rgba(255,255,255,.45);
+    line-height: 1.8;
+    background: #111827;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+
+  /* ── TEST MODE ── */
+  .test-bar {
+    background: rgba(239,68,68,.08);
+    border: 1px solid rgba(239,68,68,.2);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .test-bar.visible { display: block; }
+  .test-bar-title {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(239,68,68,.7); margin-bottom: 10px;
+  }
+  .test-time-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 6px; margin-bottom: 8px;
+  }
+  .test-time-btn {
+    padding: 8px 6px; text-align: center;
+    background: rgba(239,68,68,.06);
+    border: 1px solid rgba(239,68,68,.18);
+    border-radius: 8px; color: rgba(239,68,68,.7);
+    font-family: 'SF Mono', 'Menlo', 'Courier New', monospace;
+    font-size: 11px; cursor: pointer; transition: all .15s;
+  }
+  .test-time-btn:hover, .test-time-btn.active {
+    background: rgba(239,68,68,.18);
+    border-color: rgba(239,68,68,.4); color: #fff;
+  }
+  .test-reset {
+    font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    font-size: 11px; color: var(--muted);
+    cursor: pointer; text-align: center;
+    padding: 4px; text-decoration: underline;
+  }
+
+  /* ── shuttle progress tracker ── */
+  .shuttle-progress {
+    display: none;
+    margin: 16px 0 4px;
+    padding: 16px 18px;
+    background: var(--card);
+    border: 1px solid rgba(16,185,129,.18);
+    border-radius: 14px;
+    animation: fadeIn .4s ease;
+    box-shadow: 0 0 30px rgba(16,185,129,.04);
+  }
+  .shuttle-progress.visible { display: block; }
+
+  .progress-stops {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-stop {
+    font-family: -apple-system, 'SF Pro Text', sans-serif;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: .3px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 80px;
+    line-height: 1.3;
+  }
+
+  .progress-stop.active { color: var(--muted); }
+
+  .progress-track {
+    position: relative;
+    height: 3px;
+    background: rgba(255,255,255,.08);
+    border-radius: 2px;
+    margin: 0 4px;
+    flex: 1;
+  }
+
+  .progress-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--green), rgba(16,185,129,.5));
+    border-radius: 2px;
+    transition: width 10s linear;
+  }
+
+  .progress-bus {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%) scaleX(-1);
+    font-size: 16px;
+    line-height: 1;
+    filter: drop-shadow(0 0 6px rgba(16,185,129,.6));
+    transition: left 10s linear;
+    animation: busPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes busPulse {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(16,185,129,.5)); }
+    50%       { filter: drop-shadow(0 0 10px rgba(16,185,129,.9)); }
+  }
+
+  .progress-eta {
+    text-align: center;
+    margin-top: 10px;
+    font-family: -apple-system, 'SF Pro Text', sans-serif;
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    letter-spacing: .3px;
+  }
+
+  .progress-eta strong {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Test mode bar -->
+  <div class="test-bar" id="test-bar">
+    <div class="test-bar-title">🧪 Test Mode — Simulated Time</div>
+    <div class="test-time-grid">
+      <div class="test-time-btn" onclick="setTestTime(7,0)" data-h="7" data-m="0">7:00 AM<br><span style="opacity:.6">AM start</span></div>
+      <div class="test-time-btn" onclick="setTestTime(7,5)" data-h="7" data-m="5">7:05 AM<br><span style="opacity:.6">En route</span></div>
+      <div class="test-time-btn" onclick="setTestTime(8,30)" data-h="8" data-m="30">8:30 AM<br><span style="opacity:.6">AM active</span></div>
+      <div class="test-time-btn" onclick="setTestTime(9,50)" data-h="9" data-m="50">9:50 AM<br><span style="opacity:.6">AM done</span></div>
+      <div class="test-time-btn" onclick="setTestTime(11,30)" data-h="11" data-m="30">11:30 AM<br><span style="opacity:.6">Midday</span></div>
+      <div class="test-time-btn" onclick="setTestTime(14,58)" data-h="14" data-m="58">2:58 PM<br><span style="opacity:.6">PM soon</span></div>
+      <div class="test-time-btn" onclick="setTestTime(15,10)" data-h="15" data-m="10">3:10 PM<br><span style="opacity:.6">Just missed</span></div>
+      <div class="test-time-btn" onclick="setTestTime(17,15)" data-h="17" data-m="15">5:15 PM<br><span style="opacity:.6">PM active</span></div>
+      <div class="test-time-btn" onclick="setTestTime(19,30)" data-h="19" data-m="30">7:30 PM<br><span style="opacity:.6">After hours</span></div>
+      <div class="test-time-btn" onclick="setTestTime(23,0)" data-h="23" data-m="0">11:00 PM<br><span style="opacity:.6">Last bus</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;border-top:1px solid rgba(239,68,68,.2);padding-top:8px;">
+      <div class="test-time-btn" style="flex:1;border-color:rgba(245,158,11,.4);color:#f59e0b;" onclick="testAppSuspend()">🚫 Suspend Service</div>
+      <div class="test-time-btn" style="flex:1;border-color:rgba(34,197,94,.3);color:#22c55e;" onclick="testAppResume()">✅ Resume Service</div>
+    </div>
+    <div class="test-time-btn" onclick="testAppSuspend()" style="border-color:rgba(245,158,11,.4);color:#f59e0b;">🚫 Suspend<br><small>Test</small></div>
+  <div class="test-time-btn" onclick="testAppResume()" style="border-color:rgba(34,197,94,.3);color:#22c55e;">✅ Resume<br><small>Test</small></div>
+  <div class="test-reset" onclick="resetTestTime()">✕ Exit test mode — use real time</div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left" onclick="handleTitleTap()" style="cursor:default;">
+      <img class="header-logo" src="data:image/png;base64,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" alt="Clio">
+      <div class="header-divider"></div>
+      <div class="header-title">Burnaby Shuttle</div>
+    </div>
+    <div class="header-right">
+      <div class="clock" id="clock">--:--</div>
+      <a class="tracker-btn" id="gps-btn" href="https://cloud.samsara.com/o/37184/fleet/viewer/CFGdOFhQvtpvzFVpJhar" target="_blank" style="display:none;">
+        <span class="dot"></span> Live GPS ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Service suspended banner -->
+  <div class="suspended-banner" id="app-suspended-banner">
+    <div class="sb-icon">🚫</div>
+    <div class="sb-text">
+      <div class="sb-title">Shuttle Temporarily Suspended</div>
+      <div class="sb-sub" id="app-suspended-sub">Service may resume today · See Route 123 bus below</div>
+    </div>
+  </div>
+
+  <!-- Service resumed notice -->
+  <div class="resumed-notice" id="app-resumed-notice">
+    🚐 Shuttle service has resumed — see schedule below
+  </div>
+
+  <!-- Direction tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-am" onclick="setDir('am')">🚉 To Office</button>
+    <button class="tab"        id="tab-pm" onclick="setDir('pm')">🏢 To Skytrain</button>
+  </div>
+
+  <!-- No-service banner -->
+  <div class="no-service-banner hidden" id="no-service-banner">
+    <div class="nsb-icon">🚌</div>
+    <div class="nsb-text">
+      <div class="nsb-title" id="nsb-title">No Shuttle Service Today</div>
+      <div class="nsb-sub" id="nsb-sub">Service resumes on the next business day · Schedule shown below for reference</div>
+    </div>
+  </div>
+
+  <!-- Big next-shuttle card -->
+  <div class="next-card state-green" id="next-card">
+    <div id="card-content"></div>
+  </div>
+
+  <!-- Catch-up banner — shown right after card when bus beats shuttle -->
+  <div class="catch-up-banner" id="catch-up-banner">
+    <div id="catch-up-text"></div>
+  </div>
+
+  <!-- Upcoming list -->
+  <!-- Shuttle progress tracker (shown when en route) -->
+  <div class="shuttle-progress" id="shuttle-progress">
+    <div class="progress-stops">
+      <div class="progress-stop active" id="prog-from">Gilmore<br>Station</div>
+      <div class="progress-track" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-bus" id="progress-bus">🚐</div>
+      </div>
+      <div class="progress-stop" id="prog-to">4601<br>Canada Way</div>
+    </div>
+    <div class="progress-eta" id="progress-eta"></div>
+  </div>
+
+  <div class="section-card" id="upcoming-card">
+    <div class="section-card-label" id="upcoming-label">Upcoming</div>
+    <div class="trip-list" id="trip-list"></div>
+  </div>
+
+
+  <!-- Bus alternative section -->
+  <div class="bus-section" id="bus-section">
+    <div class="bus-midday-banner" id="bus-midday-banner">
+      <div class="bm-title">🚌 Route 123 — Available Now</div>
+      <div class="bm-sub">
+        Shuttle service resumes at <strong id="bm-resume-time">3:07 PM</strong>.
+        The #123 bus runs from <strong>Brentwood Station</strong> (one stop from Gilmore on the Millennium Line)
+        and drops off at <strong>Canada Way @ Wayburne</strong>, a short walk to the office.
+      </div>
+    </div>
+
+    <div class="bus-header">
+      <div class="bus-section-label" id="bus-label">🚌 Route 123 Alternative</div>
+      <div class="bus-station-note">
+        <span class="warn">⚠</span>
+        <span id="bus-station-text">Brentwood Station</span>
+      </div>
+    </div>
+    <!-- Last bus warning -->
+    <div class="last-bus-warning" id="last-bus-warning">
+      <span>⚠️</span>
+      <span id="last-bus-text"><strong>Last bus soon</strong> — don't miss it!</span>
+    </div>
+    <div id="bus-trips"></div>
+    <div class="bus-transfer-note" id="bus-transfer-note" style="display:none;">
+      💳 Free Compass Card transfer if connecting to/from Skytrain within 90 min
+    </div>
+
+    <!-- Walking directions tip -->
+    <div class="walk-tip" id="walk-tip" style="display:none;">
+      <button class="walk-tip-toggle" id="walk-toggle" onclick="toggleWalkTip()">
+        📍 How to get there
+        <span class="arrow">▾</span>
+      </button>
+      <div class="walk-tip-body" id="walk-body">
+        <div id="walk-steps"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions card: Full Schedule + Next Service Day + Notify -->
+  <div class="section-card" id="schedule-card" style="background:#0d1117;">
+    <button class="toggle-btn" onclick="toggleSchedule()" id="toggle-btn">▾ Full Schedule</button>
+    <div id="toggle-shuttle-card-inner" style="display:none;">
+      <div style="height:1px;background:rgba(255,255,255,.07);margin:0 16px;"></div>
+      <button class="toggle-btn-secondary" onclick="toggleShuttleSchedule()" id="toggle-shuttle-btn" style="display:block;">
+        🚐 Next Service Day Schedule
+      </button>
+    </div>
+    <div id="notify-wrapper" style="display:none;">
+      <div style="height:1px;background:rgba(255,255,255,.07);margin:0 16px;"></div>
+      <button class="notify-btn" id="notify-btn" onclick="toggleNotification()">
+        🔔 Remind me 10 min before next shuttle
+      </button>
+    </div>
+  </div>
+
+  <div class="full-schedule" id="full-schedule">
+    <div style="background:#0d1117;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;margin-top:6px;">
+      <table class="full-table">
+        <thead id="sched-head"></thead>
+        <tbody id="sched-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="full-schedule-secondary" id="full-schedule-secondary">
+    <div style="background:#0d1117;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;margin-top:6px;">
+      <table class="full-table">
+        <thead id="sched-head-secondary"></thead>
+        <tbody id="sched-body-secondary"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Weekend/holiday resume notice -->
+  <div class="resume-notice" id="resume-notice"></div>
+
+  <!-- Will I make it calculator -->
+  <div class="wimc-section" id="wimc-section" style="background:#0d1117;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;margin-top:6px;">
+    <button class="wimc-toggle" onclick="toggleWimc()">
+      🤔 Will I make it?
+    </button>
+    <div class="wimc-panel" id="wimc-panel">
+      <div class="wimc-label" id="wimc-label">Where are you right now?</div>
+      <div class="wimc-options" id="wimc-options"></div>
+      <div class="wimc-result" id="wimc-result"></div>
+    </div>
+  </div>
+
+  <div class="footer" id="footer" style="background:#111827;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:16px;margin-top:10px;">
+    Gilmore Station ↔ 4601 Canada Way, Burnaby<br>
+    Schedule-based only · For real-time location tap Live GPS ↗<br>
+    <span style="opacity:.6; font-size:12px;">Last updated March 2026 · BC holidays through Dec 2026</span>
+  </div>
+
+</div>
+<script>
+// ── SCHEDULE ────────────────────────────────────────────────────────
+const AM = [
+  { dep: '7:00 AM', arr: '7:10 AM'  },
+  { dep: '7:20 AM', arr: '7:30 AM'  },
+  { dep: '7:40 AM', arr: '7:50 AM'  },
+  { dep: '8:05 AM', arr: '8:15 AM'  },
+  { dep: '8:25 AM', arr: '8:35 AM'  },
+  { dep: '8:45 AM', arr: '8:55 AM'  },
+  { dep: '9:05 AM', arr: '9:15 AM'  },
+  { dep: '9:25 AM', arr: '9:36 AM'  },
+  { dep: '9:45 AM', arr: '9:54 AM'  },
+];
+
+const PM = [
+  { dep: '3:07 PM', arr: '~3:22 PM' },
+  { dep: '3:37 PM', arr: '~3:52 PM' },
+  { dep: '4:07 PM', arr: '~4:22 PM' },
+  { dep: '4:37 PM', arr: '~4:52 PM' },
+  { dep: '5:12 PM', arr: '~5:27 PM' },
+  { dep: '5:47 PM', arr: '~6:02 PM' },
+  { dep: '6:17 PM', arr: '~6:32 PM' },
+  { dep: '6:43 PM', arr: '~6:58 PM' },
+];
+
+// ── HELPERS ─────────────────────────────────────────────────────────
+function parseT(str) {
+  if (!str) return null;
+  const [t, ap] = str.replace('~','').trim().split(' ');
+  let [h, m] = t.split(':').map(Number);
+  if (ap === 'PM' && h !== 12) h += 12;
+  if (ap === 'AM' && h === 12) h = 0;
+  const d = getNow(); d.setHours(h, m, 0, 0); return d;
+}
+
+function minsLeft(timeStr, now) {
+  const t = parseT(timeStr); if (!t) return null;
+  return Math.round((t - now) / 60000);
+}
+
+function fmtMM(n) { return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`; }
+
+// Progress within a 30-min window → 0–1
+function ringProgress(mins, windowMins) {
+  if (mins <= 0) return 1;
+  return Math.max(0, Math.min(1, 1 - (mins / windowMins)));
+}
+
+// ── BC STATUTORY HOLIDAYS ───────────────────────────────────────────
+// Format: 'YYYY-MM-DD'
+const BC_HOLIDAYS = new Set([
+  // 2025
+  '2025-01-01', // New Year's Day
+  '2025-02-17', // Family Day
+  '2025-04-18', // Good Friday
+  '2025-05-19', // Victoria Day
+  '2025-07-01', // Canada Day
+  '2025-08-04', // BC Day
+  '2025-09-01', // Labour Day
+  '2025-09-30', // National Day for Truth and Reconciliation
+  '2025-10-13', // Thanksgiving
+  '2025-11-11', // Remembrance Day
+  '2025-12-25', // Christmas Day
+  '2025-12-26', // Boxing Day
+  // 2026
+  '2026-01-01', // New Year's Day
+  '2026-02-16', // Family Day
+  '2026-04-03', // Good Friday
+  '2026-05-18', // Victoria Day
+  '2026-07-01', // Canada Day
+  '2026-08-03', // BC Day
+  '2026-09-07', // Labour Day
+  '2026-09-30', // National Day for Truth and Reconciliation
+  '2026-10-12', // Thanksgiving
+  '2026-11-11', // Remembrance Day
+  '2026-12-25', // Christmas Day
+  '2026-12-28', // Boxing Day (observed)
+]);
+
+function getNoServiceReason(date) {
+  const day = date.getDay(); // 0=Sun, 6=Sat
+  const yyyy = date.getFullYear();
+  const mm   = String(date.getMonth() + 1).padStart(2, '0');
+  const dd   = String(date.getDate()).padStart(2, '0');
+  const key  = `${yyyy}-${mm}-${dd}`;
+
+  if (day === 0) return { reason: 'Sunday', resume: 'Monday' };
+  if (day === 6) return { reason: 'Saturday', resume: 'Monday' };
+  if (BC_HOLIDAYS.has(key)) {
+    // Find holiday name
+    const names = {
+      '01-01': "New Year's Day", '02-17': 'Family Day', '02-16': 'Family Day',
+      '04-18': 'Good Friday',   '04-03': 'Good Friday',
+      '05-19': 'Victoria Day',  '05-18': 'Victoria Day',
+      '07-01': 'Canada Day',    '08-04': 'BC Day', '08-03': 'BC Day',
+      '09-01': 'Labour Day',    '09-07': 'Labour Day',
+      '09-30': 'National Day for Truth and Reconciliation',
+      '10-13': 'Thanksgiving',  '10-12': 'Thanksgiving',
+      '11-11': 'Remembrance Day',
+      '12-25': 'Christmas Day', '12-26': 'Boxing Day', '12-28': 'Boxing Day',
+    };
+    const name = names[`${mm}-${dd}`] || 'Statutory Holiday';
+    return { reason: name, resume: 'the next business day' };
+  }
+  return null;
+}
+
+// ── BUS SCHEDULE (Route 123) ─────────────────────────────────────
+// Times are at Canada Way @ Wayburne stop
+// TO OFFICE = bus arriving at Wayburne (from Brentwood)
+// FROM OFFICE = bus departing Wayburne (toward Brentwood)
+
+const BUS_WD_TO   = ["7:39 AM","7:51 AM","8:05 AM","8:18 AM","8:35 AM","8:50 AM","9:05 AM","9:18 AM","9:32 AM","9:46 AM","10:00 AM","10:15 AM","10:30 AM","10:45 AM","11:00 AM","11:14 AM","11:30 AM","11:45 AM","12:00 PM","12:15 PM","12:31 PM","12:45 PM","1:00 PM","1:15 PM","1:30 PM","1:46 PM","2:02 PM","2:18 PM","2:35 PM","2:49 PM","3:02 PM","3:15 PM","3:29 PM","3:45 PM","4:01 PM","4:16 PM","4:29 PM","4:46 PM","5:00 PM","5:15 PM","5:30 PM","6:13 PM","6:46 PM","7:29 PM","8:03 PM","8:21 PM","8:36 PM","8:51 PM","9:06 PM","9:24 PM","9:37 PM","9:53 PM","10:08 PM","10:23 PM","10:38 PM","10:54 PM","11:09 PM","11:24 PM","11:39 PM","11:54 PM"];
+const BUS_WD_FROM = ["7:11 AM","7:26 AM","7:41 AM","7:56 AM","8:11 AM","8:26 AM","8:39 AM","8:54 AM","9:09 AM","9:24 AM","9:41 AM","9:57 AM","10:11 AM","10:26 AM","10:41 AM","10:56 AM","11:11 AM","11:27 AM","11:40 AM","11:55 AM","12:10 PM","12:26 PM","12:41 PM","12:56 PM","1:10 PM","1:25 PM","1:40 PM","1:57 PM","2:07 PM","2:21 PM","2:27 PM","2:36 PM","2:40 PM","2:51 PM","2:54 PM","3:07 PM","3:22 PM","3:37 PM","3:41 PM","3:52 PM","4:07 PM","4:11 PM","4:22 PM","4:26 PM","4:36 PM","4:46 PM","4:51 PM","4:59 PM","5:06 PM","5:21 PM","5:25 PM","5:35 PM","5:50 PM","5:56 PM","6:06 PM","6:21 PM","6:34 PM","6:50 PM","7:06 PM","7:20 PM","7:35 PM","7:50 PM","8:05 PM","8:20 PM","8:35 PM","8:50 PM","9:05 PM","9:20 PM","9:35 PM","9:50 PM","10:05 PM","10:20 PM","10:35 PM","10:50 PM","11:06 PM","11:21 PM","11:34 PM","11:49 PM"];
+const BUS_SUN_TO  = ["11:23 AM","11:38 AM","11:53 AM","12:08 PM","12:23 PM","12:38 PM","12:54 PM","1:09 PM","1:24 PM","1:39 PM","1:54 PM","2:09 PM","2:24 PM","2:39 PM","2:54 PM","3:09 PM","3:24 PM","3:39 PM","3:54 PM","4:09 PM","4:24 PM","4:39 PM","4:54 PM","5:09 PM","5:23 PM","5:38 PM","5:53 PM","6:08 PM","6:23 PM","6:38 PM","6:52 PM","7:07 PM","7:22 PM","7:37 PM","7:52 PM","8:07 PM","8:21 PM","8:36 PM","8:51 PM","9:06 PM","9:21 PM","9:51 PM","10:21 PM","10:51 PM","11:18 PM","11:48 PM"];
+const BUS_SUN_FROM= ["11:50 AM","12:05 PM","12:20 PM","12:35 PM","12:50 PM","1:05 PM","1:20 PM","1:35 PM","1:50 PM","2:05 PM","2:20 PM","2:35 PM","2:50 PM","3:05 PM","3:20 PM","3:35 PM","3:50 PM","4:05 PM","4:20 PM","4:35 PM","4:50 PM","5:05 PM","5:20 PM","5:35 PM","5:50 PM","6:05 PM","6:20 PM","6:35 PM","6:50 PM","7:05 PM","7:20 PM","7:35 PM","7:50 PM","8:05 PM","8:20 PM","8:35 PM","8:50 PM","9:05 PM","9:20 PM","9:50 PM","10:20 PM","10:50 PM","11:20 PM","11:50 PM"];
+// Note: Saturday data is partial from timetable - using Sunday schedule as fallback for Sat
+const BUS_SAT_TO  = BUS_SUN_TO;
+const BUS_SAT_FROM= BUS_SUN_FROM;
+
+function getBusSchedule(isAM, now) {
+  const day = now.getDay(); // 0=Sun, 6=Sat
+  const yyyy = now.getFullYear();
+  const mm   = String(now.getMonth()+1).padStart(2,'0');
+  const dd   = String(now.getDate()).padStart(2,'0');
+  const isHol = BC_HOLIDAYS.has(`${yyyy}-${mm}-${dd}`);
+
+  if (day === 0 || isHol) return isAM ? BUS_SUN_TO : BUS_SUN_FROM;
+  if (day === 6)           return isAM ? BUS_SAT_TO : BUS_SAT_FROM;
+  return isAM ? BUS_WD_TO : BUS_WD_FROM;
+}
+
+function getNextBuses(isAM, now, count) {
+  const sched = getBusSchedule(isAM, now);
+  const result = [];
+  for (const t of sched) {
+    const mins = minsLeft(t, now);
+    if (mins !== null && mins >= 0) {
+      result.push({ time: t, mins });
+      if (result.length >= count) break;
+    }
+  }
+  return result;
+}
+
+function getNextBusesCapped(isAM, now, count, maxMins) {
+  const buses = getNextBuses(isAM, now, count);
+  return buses.filter(b => b.mins <= maxMins);
+}
+
+// ── RENDER BUS SECTION ────────────────────────────────────────────
+
+// ── WALKING DIRECTIONS ────────────────────────────────────────────
+const MAP_BRENTWOOD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" style="width:100%;max-width:300px;display:block;margin:12px auto 0;"><rect width="300" height="220" fill="#18181c" rx="10"/><rect x="0" y="80" width="300" height="24" fill="#2a2a35"/><text x="148" y="95" text-anchor="middle" fill="#666" font-size="10" font-family="sans-serif">Lougheed Hwy</text><rect x="178" y="0" width="22" height="220" fill="#2a2a35"/><text x="189" y="68" text-anchor="middle" fill="#666" font-size="9" font-family="sans-serif" transform="rotate(90,189,68)">Willingdon Ave</text><text x="12" y="77" fill="#444" font-size="8" font-family="sans-serif">W</text><text x="248" y="77" fill="#444" font-size="8" font-family="sans-serif">E</text><text x="190" y="20" fill="#444" font-size="8" font-family="sans-serif">N</text><text x="190" y="214" fill="#444" font-size="8" font-family="sans-serif">S</text><rect x="200" y="44" width="72" height="28" rx="5" fill="#22c55e" opacity="0.85"/><text x="236" y="56" text-anchor="middle" fill="white" font-size="8" font-weight="bold" font-family="sans-serif">Brentwood</text><text x="236" y="67" text-anchor="middle" fill="white" font-size="7" font-family="sans-serif">Station (S exit)</text><circle cx="140" cy="120" r="7" fill="#60a5fa"/><text x="140" y="124" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="sans-serif">BUS</text><text x="140" y="140" text-anchor="middle" fill="#60a5fa" font-size="8" font-family="sans-serif">Bay 7</text><line x1="178" y1="80" x2="178" y2="104" stroke="#555" stroke-width="8" stroke-dasharray="3,3"/><polyline points="236,72 236,80 189,80 147,80 147,113" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/><polygon points="140,121 135,108 145,108" fill="#22c55e"/><rect x="8" y="8" width="94" height="22" rx="4" fill="#111"/><text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" font-family="sans-serif">~2 min 130m</text></svg>`;
+
+const MAP_TO_OFFICE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" style="width:100%;max-width:300px;display:block;margin:12px auto 0;"><rect width="300" height="220" fill="#18181c" rx="10"/><rect x="0" y="106" width="300" height="24" fill="#2a2a35"/><text x="148" y="121" text-anchor="middle" fill="#666" font-size="10" font-family="sans-serif">Canada Way</text><rect x="208" y="0" width="22" height="220" fill="#2a2a35"/><text x="219" y="88" text-anchor="middle" fill="#666" font-size="9" font-family="sans-serif" transform="rotate(90,219,88)">Wayburne Dr</text><text x="14" y="103" fill="#444" font-size="8" font-family="sans-serif">W</text><text x="268" y="103" fill="#444" font-size="8" font-family="sans-serif">E</text><text x="220" y="22" fill="#444" font-size="8" font-family="sans-serif">N</text><text x="220" y="214" fill="#444" font-size="8" font-family="sans-serif">S</text><circle cx="252" cy="134" r="7" fill="#60a5fa"/><text x="252" y="138" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="sans-serif">BUS</text><text x="252" y="152" text-anchor="middle" fill="#60a5fa" font-size="8" font-family="sans-serif">EB Stop</text><rect x="42" y="46" width="70" height="38" rx="5" fill="#22c55e" opacity="0.85"/><text x="77" y="63" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="sans-serif">Clio</text><text x="77" y="76" text-anchor="middle" fill="white" font-size="8" font-family="sans-serif">4601 Canada Way</text><line x1="208" y1="106" x2="208" y2="130" stroke="#444" stroke-width="6" stroke-dasharray="3,3"/><polyline points="252,134 219,134 219,106 77,106 77,84" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/><polygon points="77,82 72,93 82,93" fill="#22c55e"/><rect x="8" y="8" width="94" height="22" rx="4" fill="#111"/><text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" font-family="sans-serif">~5 min 350m</text></svg>`;
+const MAP_FROM_OFFICE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" style="width:100%;max-width:300px;display:block;margin:12px auto 0;"><rect width="300" height="220" fill="#18181c" rx="10"/><rect x="0" y="106" width="300" height="24" fill="#2a2a35"/><text x="148" y="121" text-anchor="middle" fill="#666" font-size="10" font-family="sans-serif">Canada Way</text><rect x="208" y="0" width="22" height="220" fill="#2a2a35"/><text x="219" y="88" text-anchor="middle" fill="#666" font-size="9" font-family="sans-serif" transform="rotate(90,219,88)">Wayburne Dr</text><text x="14" y="103" fill="#444" font-size="8" font-family="sans-serif">W</text><text x="268" y="103" fill="#444" font-size="8" font-family="sans-serif">E</text><text x="220" y="22" fill="#444" font-size="8" font-family="sans-serif">N</text><text x="220" y="214" fill="#444" font-size="8" font-family="sans-serif">S</text><rect x="42" y="46" width="70" height="38" rx="5" fill="#22c55e" opacity="0.85"/><text x="77" y="63" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="sans-serif">Clio</text><text x="77" y="76" text-anchor="middle" fill="white" font-size="8" font-family="sans-serif">4601 Canada Way</text><circle cx="240" cy="100" r="7" fill="#60a5fa"/><text x="240" y="104" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="sans-serif">BUS</text><text x="240" y="90" text-anchor="middle" fill="#60a5fa" font-size="8" font-family="sans-serif">WB Stop</text><polyline points="77,84 77,106 233,106" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/><polygon points="241,100 230,95 230,105" fill="#60a5fa"/><rect x="8" y="8" width="94" height="22" rx="4" fill="#111"/><text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" font-family="sans-serif">~2 min 160m</text></svg>`;
+
+
+function toggleWalkTip() {
+  const toggle = document.getElementById('walk-toggle');
+  const body   = document.getElementById('walk-body');
+  toggle.classList.toggle('open');
+  body.classList.toggle('open');
+}
+
+const WALK_TO_OFFICE = `
+  <div class="walk-step">
+    <div class="walk-step-icon">🚇</div>
+    <div class="walk-step-text">
+      <strong>Take the Millennium Line to Brentwood Town Centre Station</strong>
+      One stop west of Gilmore — the train runs every few minutes
+    </div>
+  </div>
+  <div class="walk-step">
+    <div class="walk-step-icon">🚏</div>
+    <div class="walk-step-text">
+      <strong>Find the eastbound #123 bus stop at Brentwood</strong>
+      The stop is right outside the station on Lougheed Hwy
+    </div>
+  </div>
+  <div class="walk-step">
+    <div class="walk-step-icon">🚌</div>
+    <div class="walk-step-text">
+      <strong>Ride to Canada Way @ Wayburne Drive</strong>
+      About 15 minutes · exit at the Canada Way stop
+    </div>
+  </div>
+  <div class="walk-step">
+    <div class="walk-step-icon">🚶</div>
+    <div class="walk-step-text">
+      <strong>~5 min walk to 4601 Canada Way</strong>
+      The eastbound stop requires crossing the intersection diagonally (two light cycles) — budget about 5 minutes to reach the office
+    </div>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" style="width:100%;max-width:300px;display:block;margin:12px auto 0;"><rect width="300" height="220" fill="#18181c" rx="10"/><rect x="0" y="100" width="300" height="24" fill="#2a2a35"/><text x="148" y="115" text-anchor="middle" fill="#666" font-size="10" font-family="sans-serif">Canada Way</text><rect x="200" y="0" width="22" height="220" fill="#2a2a35"/><text x="211" y="82" text-anchor="middle" fill="#666" font-size="9" font-family="sans-serif" transform="rotate(90,211,82)">Wayburne Dr</text><text x="12" y="97" fill="#444" font-size="8" font-family="sans-serif">W</text><text x="264" y="97" fill="#444" font-size="8" font-family="sans-serif">E</text><text x="212" y="20" fill="#444" font-size="8" font-family="sans-serif">N</text><text x="212" y="214" fill="#444" font-size="8" font-family="sans-serif">S</text><circle cx="252" cy="136" r="7" fill="#60a5fa"/><text x="252" y="140" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="sans-serif">BUS</text><text x="252" y="154" text-anchor="middle" fill="#60a5fa" font-size="8" font-family="sans-serif">EB Stop</text><rect x="40" y="42" width="72" height="38" rx="5" fill="#22c55e" opacity="0.85"/><text x="76" y="59" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="sans-serif">Clio</text><text x="76" y="72" text-anchor="middle" fill="white" font-size="8" font-family="sans-serif">4601 Canada Way</text><line x1="200" y1="100" x2="200" y2="124" stroke="#555" stroke-width="8" stroke-dasharray="3,3"/><polyline points="252,136 211,136 211,100 76,100 76,80" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/><polygon points="76,78 71,89 81,89" fill="#22c55e"/><rect x="8" y="8" width="94" height="22" rx="4" fill="#111"/><text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" font-family="sans-serif">~5 min 350m</text></svg>
+`;
+
+const WALK_FROM_OFFICE = `
+  <div class="walk-step">
+    <div class="walk-step-icon">🚶</div>
+    <div class="walk-step-text">
+      <strong>~2 min walk to the westbound bus stop</strong>
+      Exit the office and head east on Canada Way — the stop is just past the Wayburne Drive intersection on your right
+    </div>
+  </div>
+  <div class="walk-step">
+    <div class="walk-step-icon">🚌</div>
+    <div class="walk-step-text">
+      <strong>Board the westbound #123</strong>
+      Departs from <strong>Westbound Canada Way @ Wayburne</strong>
+    </div>
+  </div>
+  <div class="walk-step">
+    <div class="walk-step-icon">🚇</div>
+    <div class="walk-step-text">
+      <strong>Ride to Brentwood Town Centre Station</strong>
+      One stop east on the Millennium Line connects you to Gilmore or beyond
+    </div>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220" style="width:100%;max-width:300px;display:block;margin:12px auto 0;"><rect width="300" height="220" fill="#18181c" rx="10"/><rect x="0" y="100" width="300" height="24" fill="#2a2a35"/><text x="148" y="115" text-anchor="middle" fill="#666" font-size="10" font-family="sans-serif">Canada Way</text><rect x="200" y="0" width="22" height="220" fill="#2a2a35"/><text x="211" y="82" text-anchor="middle" fill="#666" font-size="9" font-family="sans-serif" transform="rotate(90,211,82)">Wayburne Dr</text><text x="12" y="97" fill="#444" font-size="8" font-family="sans-serif">W</text><text x="264" y="97" fill="#444" font-size="8" font-family="sans-serif">E</text><text x="212" y="20" fill="#444" font-size="8" font-family="sans-serif">N</text><text x="212" y="214" fill="#444" font-size="8" font-family="sans-serif">S</text><rect x="40" y="42" width="72" height="38" rx="5" fill="#22c55e" opacity="0.85"/><text x="76" y="59" text-anchor="middle" fill="white" font-size="9" font-weight="bold" font-family="sans-serif">Clio</text><text x="76" y="72" text-anchor="middle" fill="white" font-size="8" font-family="sans-serif">4601 Canada Way</text><circle cx="158" cy="92" r="7" fill="#60a5fa"/><text x="158" y="96" text-anchor="middle" fill="white" font-size="7" font-weight="bold" font-family="sans-serif">BUS</text><text x="158" y="82" text-anchor="middle" fill="#60a5fa" font-size="8" font-family="sans-serif">WB Stop</text><polyline points="76,80 76,100 151,100" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="5,4" stroke-linecap="round"/><polygon points="159,92 148,87 148,97" fill="#22c55e"/><rect x="8" y="8" width="94" height="22" rx="4" fill="#111"/><text x="55" y="23" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold" font-family="sans-serif">~2 min 160m</text></svg>
+`;
+
+function renderBus(isAM, now, nextShuttleMins) {
+  const section      = document.getElementById('bus-section');
+  const middayBanner = document.getElementById('bus-midday-banner');
+  const catchUpBanner= document.getElementById('catch-up-banner');
+  const busLabel     = document.getElementById('bus-label');
+  const busStation   = document.getElementById('bus-station-text');
+  const busTrips     = document.getElementById('bus-trips');
+
+  // Self-contained time calculations (no external constant dependencies)
+  const h = now.getHours(), m = now.getMinutes();
+  const totalMins = h * 60 + m;
+  const MIDDAY    = 9 * 60 + 55;   // 9:55 AM — after last AM arrival
+  const PM_START  = 14 * 60 + 57;  // 2:57 PM — 10 min before first PM shuttle
+  const isMidday  = totalMins >= MIDDAY && totalMins < PM_START;
+  const isWeekend = [0, 6].includes(now.getDay());
+  const yyyy = now.getFullYear();
+  const mm   = String(now.getMonth()+1).padStart(2,'0');
+  const dd   = String(now.getDate()).padStart(2,'0');
+  const isHoliday = typeof BC_HOLIDAYS !== 'undefined'
+    ? BC_HOLIDAYS.has(`${yyyy}-${mm}-${dd}`) : false;
+  const noShuttleToday = isWeekend || isHoliday;
+
+  // On weekends/holidays cap to 60 min — no point showing buses 3 hrs away
+  // On weekends show next 2 buses regardless of time (no cap — only option today)
+  // On weekdays with shuttle, cap to 2 upcoming
+  const nextBuses = noShuttleToday
+    ? getNextBuses(isAM, now, 2)
+    : getNextBuses(isAM, now, 2);
+
+  if (nextBuses.length === 0) {
+    section.style.display = 'none';
+    const wt = document.getElementById('walk-tip');
+    if (wt) wt.style.display = 'none';
+    const tn = document.getElementById('bus-transfer-note');
+    if (tn) tn.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  const transferNote = document.getElementById('bus-transfer-note');
+  if (transferNote) transferNote.style.display = 'block';
+
+  // Station note
+  busStation.textContent = isAM
+    ? 'Board at Brentwood (1 stop from Gilmore)'
+    : 'Pick up: Westbound Canada Way @ Wayburne';
+
+  // Midday banner
+  if (isMidday && !noShuttleToday) {
+    middayBanner.classList.add('visible');
+    document.getElementById('bm-resume-time').textContent = '3:07 PM';
+  } else {
+    middayBanner.classList.remove('visible');
+  }
+
+  // Catch-up banner: bus arrives before next shuttle
+  const firstBusMins = nextBuses[0].mins;
+  const showCatchUp  = !isMidday && !noShuttleToday
+    && nextShuttleMins !== null && nextShuttleMins > 10
+    && firstBusMins < nextShuttleMins;
+
+  catchUpBanner.classList.toggle('visible', showCatchUp);
+  const catchUpText = document.getElementById('catch-up-text');
+  if (catchUpText) {
+    const firstBusMinsLabel = nextBuses.length > 0
+      ? `<strong>${nextBuses[0].mins} min</strong>`
+      : 'soon';
+    if (isAM) {
+      catchUpText.innerHTML = `
+        <span class="catchup-title">⚡ Bus arrives before next shuttle</span>
+        <span class="catchup-sub">Next bus in ${firstBusMinsLabel} · Board at Brentwood instead</span>`;
+    } else {
+      catchUpText.innerHTML = `
+        <span class="catchup-title">⚡ Don't wait — next bus in ${firstBusMinsLabel}</span>
+        <span class="catchup-sub">Walk 2 min east on Canada Way to the westbound stop @ Wayburne</span>`;
+    }
+  }
+
+  // Label
+  const shuttleDoneForDay = !noShuttleToday && !isMidday && nextShuttleMins === null;
+  if (noShuttleToday) {
+    busLabel.textContent = '🚌 Route 123 — Your Option Today';
+  } else if (isMidday || shuttleDoneForDay) {
+    busLabel.textContent = '🚌 Route 123 — Best Option Right Now';
+  } else {
+    busLabel.textContent = '🚌 Route 123 Alternative';
+  }
+
+  // Walk tip
+  const walkTip   = document.getElementById('walk-tip');
+  const walkSteps = document.getElementById('walk-steps');
+  walkTip.style.display = 'block';
+  walkSteps.innerHTML = isAM ? WALK_TO_OFFICE : WALK_FROM_OFFICE;
+
+  // Render trips
+  // When shuttle is done / off hours, add a prominent heading
+  const featuredHeading = (shuttleDoneForDay || noShuttleToday)
+    ? `<div class="bus-featured-heading">🚌 Next available option — Route 123</div>`
+    : '';
+
+  busTrips.innerHTML = featuredHeading + nextBuses.map((bus, i) => {
+    const isCatchUp  = i === 0 && showCatchUp;
+    const isPrimary  = i === 0 && (isMidday || noShuttleToday);
+    const isFeatured = i === 0 && shuttleDoneForDay;
+    const cls = isFeatured ? 'bus-featured'
+              : isPrimary  ? 'bus-primary'
+              : isCatchUp  ? 'bus-catch-up' : '';
+    const countdownHTML = bus.mins <= 0
+      ? `<div class="bus-countdown"><span class="mins">🚌</span><span class="unit">now</span></div>`
+      : bus.mins > 90
+        ? `<div class="bus-countdown"><span class="mins" style="font-size:22px;color:var(--muted)">${Math.floor(bus.mins/60)}h ${bus.mins%60}m</span><span class="unit" style="color:var(--muted)">away</span></div>`
+        : `<div class="bus-countdown"><span class="mins">${bus.mins > 90 ? Math.floor(bus.mins/60)+'h '+bus.mins%60+'m' : bus.mins}</span><span class="unit" ${bus.mins > 90 ? 'style="color:var(--muted)"' : ''}>${bus.mins > 90 ? 'away' : 'min'}</span></div>`;
+
+    return `<div class="bus-card ${cls}">
+      <div class="bus-icon">🚌</div>
+      <div class="bus-info">
+        <div class="bus-time">${bus.time}</div>
+      </div>
+      ${countdownHTML}
+    </div>`;
+  }).join('');
+}
+
+// ── STATE ────────────────────────────────────────────────────────────
+let dir = 'am'; // 'am' or 'pm'
+
+function setDir(d) {
+  dir = d;
+  document.getElementById('tab-am').classList.toggle('active', d === 'am');
+  document.getElementById('tab-pm').classList.toggle('active', d === 'pm');
+  if (document.getElementById('full-schedule').classList.contains('open')) renderFullSchedule();
+  update();
+}
+
+
+
+// ── NEXT SERVICE LABEL ────────────────────────────────────────────
+function getNextServiceLabel(now) {
+  const day  = now.getDay(); // 0=Sun, 6=Sat
+  const yyyy = now.getFullYear();
+  const mm   = String(now.getMonth()+1).padStart(2,'0');
+  const dd   = String(now.getDate()).padStart(2,'0');
+
+  // Is tomorrow a non-service day?
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const ty = tomorrow.getFullYear();
+  const tm = String(tomorrow.getMonth()+1).padStart(2,'0');
+  const td = String(tomorrow.getDate()).padStart(2,'0');
+  const tDay = tomorrow.getDay();
+  const tKey = `${ty}-${tm}-${td}`;
+  const tomorrowNoService = tDay === 0 || tDay === 6
+    || (typeof BC_HOLIDAYS !== 'undefined' && BC_HOLIDAYS.has(tKey));
+
+  if (tomorrowNoService) {
+    return "🚐 Next Service Day Schedule";
+  }
+  return "🚐 Next Service Day Schedule";
+}
+
+function toggleShuttleSchedule() {
+  const el  = document.getElementById('full-schedule-secondary');
+  const btn = document.getElementById('toggle-shuttle-btn');
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? "🚐 ▴ Hide" : getNextServiceLabel(getNow());
+  if (open) renderShuttleSchedule();
+}
+
+function renderShuttleSchedule() {
+  const isAM = dir === 'am';
+  const sched = isAM ? AM : PM;
+  const label = isAM ? 'Morning (Gilmore → Office)' : 'Afternoon (Office → Gilmore)';
+
+  // Show both directions regardless of current tab, with current tab highlighted
+  const amLabel = 'Morning: Gilmore → Office (7:00 – 9:45 AM)';
+  const pmLabel = 'Afternoon: Office → Gilmore (3:07 – 6:43 PM)';
+  document.getElementById('sched-head-secondary').innerHTML =
+    `<tr><th colspan="2" style="color:var(--green);font-size:10px;letter-spacing:1px;">🚐 ${isAM ? amLabel : pmLabel}</th></tr>
+     ${isAM
+       ? '<tr><th>Gilmore Departs</th><th>4601 Arrives</th></tr>'
+       : '<tr><th>4601 Departs</th><th>Gilmore Arrives</th></tr>'}`;
+
+  document.getElementById('sched-body-secondary').innerHTML = sched.map(trip => {
+    const cls = isAM ? 'col-hl' : 'col-hl-pm';
+    return `<tr>
+      <td class="${cls}">${trip.dep}</td>
+      <td>${trip.arr}</td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleSchedule() {
+  const el  = document.getElementById('full-schedule');
+  const btn = document.getElementById('toggle-btn');
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '▴ Hide Schedule' : '▾ Full Schedule';
+  if (open) renderFullSchedule();
+}
+
+// ── CLOCK ────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = getNow();
+  let h = now.getHours(), m = now.getMinutes();
+  const ap = h >= 12 ? 'PM' : 'AM';
+  if (h > 12) h -= 12; if (h === 0) h = 12;
+  document.getElementById('clock').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ap}`;
+}
+
+// ── RING SVG ─────────────────────────────────────────────────────────
+function makeBigRing(pct, color, label, unit) {
+  const offset = 283 * (1 - pct);
+  return `<svg viewBox="0 0 100 100">
+    <circle class="ring-bg" cx="50" cy="50" r="45"/>
+    <circle class="ring-fill" cx="50" cy="50" r="45"
+      stroke="${color}"
+      style="stroke-dashoffset:${offset}"/>
+  </svg>
+  <div class="ring-center">
+    <div class="ring-num" style="color:${color}">${label}</div>
+    <div class="ring-unit">${unit}</div>
+  </div>`;
+}
+
+function makeMiniRing(pct, color) {
+  const offset = 88 * (1 - pct);
+  return `<svg viewBox="0 0 30 30">
+    <circle class="mini-bg" cx="15" cy="15" r="14"/>
+    <circle class="mini-fill" cx="15" cy="15" r="14"
+      stroke="${color}"
+      style="stroke-dashoffset:${offset}"/>
+  </svg>`;
+}
+
+// ── MAIN UPDATE ──────────────────────────────────────────────────────
+async function update() {
+  const now    = getNow();
+
+  // ── CHECK SUSPENSION STATUS (blocking) ─────────────────────────
+  try {
+    const appStatus = await window.storage.get('shuttle-status', true);
+    if (appStatus) {
+      const st = JSON.parse(appStatus.value);
+      const appToday = now.toDateString();
+      if (st.date !== appToday) {
+        await window.storage.delete('shuttle-status', true);
+      } else if (st.suspended) {
+        // Show suspended state
+        document.getElementById('app-suspended-banner').classList.add('visible');
+        document.getElementById('app-resumed-notice').classList.remove('visible');
+        if (st.reason) {
+          document.getElementById('app-suspended-sub').textContent =
+            `${st.reason} · See Route 123 bus below`;
+        }
+        const card = document.getElementById('next-card');
+        const content = document.getElementById('card-content');
+        if (card && content) {
+          card.className = 'next-card state-muted';
+          content.innerHTML = `<div class="no-service">
+            <div class="no-service-icon">🚫</div>
+            <div class="no-service-title">Shuttle Suspended</div>
+            <div class="no-service-sub">See bus option below</div>
+          </div>`;
+        }
+        document.getElementById('trip-list').innerHTML = '';
+        document.getElementById('upcoming-label').style.display = 'none';
+        renderBus(dir === 'am', now, null);
+        updateLastBusWarning(dir === 'am', now);
+        updateResumeNotice(now);
+        return;
+      } else {
+        // Not suspended
+        document.getElementById('app-suspended-banner').classList.remove('visible');
+        document.getElementById('app-resumed-notice').classList.toggle('visible', st.resumed === true);
+      }
+    } else {
+      document.getElementById('app-suspended-banner').classList.remove('visible');
+      document.getElementById('app-resumed-notice').classList.remove('visible');
+    }
+  } catch(e) {
+    document.getElementById('app-suspended-banner').classList.remove('visible');
+  }
+
+  // ── Check for no-service day ──────────────────────────────────────
+  const noService = getNoServiceReason(now);
+  const banner    = document.getElementById('no-service-banner');
+  const nsTitle   = document.getElementById('nsb-title');
+  const nsSub     = document.getElementById('nsb-sub');
+  if (noService) {
+    banner.classList.remove('hidden');
+    nsTitle.textContent = `No Shuttle Service · ${noService.reason}`;
+    nsSub.textContent   = `Service resumes ${noService.resume} · Schedule shown below for reference`;
+    // Show no-service card and promote bus
+    const card2    = document.getElementById('next-card');
+    const content2 = document.getElementById('card-content');
+    if (card2 && content2) {
+      card2.className = 'next-card state-muted';
+      content2.innerHTML = `<div class="card-icon-state">
+        <div class="card-icon-state-icon">${'🚐'}</div>
+        <div class="card-icon-state-title">No Shuttle Service Today</div>
+        <div class="card-icon-state-sub">${noService.reason === 'Saturday' || noService.reason === 'Sunday' ? 'Shuttle runs weekdays only' : 'No service on statutory holidays'} · See Route 123 bus below</div>
+      </div>`;
+    }
+    const isAMns = dir === 'am';
+    const earlyLabel2 = document.getElementById('upcoming-label');
+    const earlyList2  = document.getElementById('trip-list');
+    if (earlyLabel2) earlyLabel2.style.display = 'none';
+    if (earlyList2)  earlyList2.innerHTML = '';
+    const upCard = document.getElementById('upcoming-card');
+    if (upCard) upCard.style.display = 'none';
+    const toggleBtn3 = document.getElementById('toggle-btn');
+    if (toggleBtn3) toggleBtn3.textContent = '▾ More Bus Departures';
+    const secBtn4 = document.getElementById('toggle-shuttle-btn');
+    if (secBtn4) { secBtn4.style.display = 'block'; const c4 = document.getElementById('toggle-shuttle-card-inner'); if(c4) c4.style.display='block'; secBtn4.textContent = getNextServiceLabel(now); }
+    const progEl2 = document.getElementById('shuttle-progress');
+    if (progEl2) progEl2.classList.remove('visible');
+    renderBus(isAMns, now, null);
+    updateLastBusWarning(isAMns, now);
+    updateResumeNotice(now);
+    const wimcEl3 = document.getElementById('wimc-section');
+    if (wimcEl3) wimcEl3.style.display = 'block';
+    const notifyBtn3 = document.getElementById('notify-btn');
+    if (notifyBtn3) notifyBtn3.style.display = 'none'; const nw3 = document.getElementById('notify-wrapper'); if(nw3) nw3.style.display='none';
+    const gpsBtnNS = document.getElementById('gps-btn');
+    if (gpsBtnNS) gpsBtnNS.style.display = 'none';
+    return;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const isAM   = dir === 'am';
+  const sched  = isAM ? AM : PM;
+
+  // For AM: track arrival at office. For PM: track departure from office.
+  const trackKey = isAM ? 'dep' : 'dep';
+  const labelFrom = isAM ? 'Gilmore Station' : '4601 Canada Way';
+  const labelTo   = isAM ? '4601 Canada Way' : 'Gilmore Station';
+
+  // Find next trip
+  let nextIdx = -1;
+  for (let i = 0; i < sched.length; i++) {
+    if (minsLeft(sched[i][trackKey], now) >= -1) { nextIdx = i; break; }
+  }
+
+  // ── BIG CARD ─────────────────────────────────────────────────────
+  const card = document.getElementById('next-card');
+  const content = document.getElementById('card-content');
+
+  // If PM direction and shuttle is more than 2 hours away, promote bus instead
+  if (!isAM && nextIdx !== -1) {
+    const minsToShuttle = minsLeft(sched[nextIdx][trackKey], now);
+    if (minsToShuttle !== null && minsToShuttle > 120) {
+      // Treat like no-service — hide shuttle, promote bus
+      card.className = 'next-card state-muted';
+      content.innerHTML = `<div class="card-icon-state">
+        <div class="card-icon-state-icon">🕐</div>
+        <div class="card-icon-state-title">Shuttle Starts at 3:07 PM</div>
+        <div class="card-icon-state-sub">First departure from office in ${Math.floor(minsToShuttle/60)}h ${minsToShuttle%60}m · See Route 123 bus below</div>
+      </div>`;
+      const earlyList = document.getElementById('trip-list');
+      const earlyLabel = document.getElementById('upcoming-label');
+      if (earlyLabel) earlyLabel.style.display = 'none';
+      if (earlyList) earlyList.innerHTML = '';
+      const toggleBtn2 = document.getElementById('toggle-btn');
+      if (toggleBtn2) toggleBtn2.textContent = '▾ More Bus Departures';
+      const secBtn3 = document.getElementById('toggle-shuttle-btn');
+      if (secBtn3) { secBtn3.style.display = 'block'; secBtn3.style.visibility = 'visible'; secBtn3.textContent = getNextServiceLabel(now); const c3 = document.getElementById('toggle-shuttle-card-inner'); if(c3) c3.style.display='block'; }
+      renderBus(isAM, now, null);
+      updateLastBusWarning(isAM, now);
+      updateResumeNotice(now);
+      const wimcEl2 = document.getElementById('wimc-section');
+      if (wimcEl2) wimcEl2.style.display = 'block';
+      const notifyBtn2 = document.getElementById('notify-btn');
+      if (notifyBtn2) notifyBtn2.style.display = 'none';
+      return;
+    }
+  }
+
+  if (nextIdx === -1) {
+    const yyyy2 = now.getFullYear();
+    const mm2   = String(now.getMonth()+1).padStart(2,'0');
+    const dd2   = String(now.getDate()).padStart(2,'0');
+    const isHol2 = BC_HOLIDAYS.has(`${yyyy2}-${mm2}-${dd2}`);
+    const isWknd = [0,6].includes(now.getDay());
+    const noShuttleToday2 = isWknd || isHol2;
+    const isEarlyMorning  = now.getHours() < 7;
+
+    let cardIcon, cardTitle, cardSub;
+    if (noShuttleToday2) {
+      cardIcon  = '🚐';
+      cardTitle = 'No Shuttle Service Today';
+      cardSub   = 'Shuttle runs weekdays only · See Route 123 bus below';
+    } else if (isEarlyMorning) {
+      cardIcon  = '⏰';
+      cardTitle = 'Shuttle Starts at 7:00 AM';
+      cardSub   = isAM
+        ? 'First arrival at office: 7:10 AM · See Route 123 bus below'
+        : 'First departure from office: 3:07 PM · See Route 123 bus below';
+    } else {
+      cardIcon  = '🌙';
+      cardTitle = 'No More Shuttles Today';
+      cardSub   = isAM
+        ? 'Morning service ended · See Route 123 bus below'
+        : 'Last shuttle has departed · See Route 123 bus below';
+    }
+
+    card.className = 'next-card state-muted';
+    content.innerHTML = `<div class="card-icon-state">
+      <div class="card-icon-state-icon">${cardIcon}</div>
+      <div class="card-icon-state-title">${cardTitle}</div>
+      <div class="card-icon-state-sub">${cardSub}</div>
+    </div>`;
+  } else {
+    const trip  = sched[nextIdx];
+    const mins  = minsLeft(trip[trackKey], now);
+    const depMins = minsLeft(trip.dep, now);
+
+    let stateClass, accentColor, cardTimeStr, cardMinsStr, cardMinsLabel, cardStatusText, cardStatusColor, showGps, detailLine, gpsLine;
+
+    // ── Build Transit-style card ──────────────────────────────────
+    if (mins <= 0) {
+      stateClass      = 'state-green';
+      accentColor     = 'var(--green)';
+      cardTimeStr     = trip.dep;
+      cardMinsStr     = 'NOW';
+      cardMinsLabel   = 'en route';
+      cardStatusText  = isAM ? 'Shuttle En Route' : 'Departing Now';
+      cardStatusColor = 'var(--green)';
+      showGps         = true;
+    } else if (mins <= 2) {
+      stateClass      = 'state-green';
+      accentColor     = 'var(--green)';
+      cardTimeStr     = trip.dep;
+      cardMinsStr     = mins;
+      cardMinsLabel   = 'min';
+      cardStatusText  = isAM ? 'Departing Gilmore' : 'Leaving Now';
+      cardStatusColor = 'var(--green)';
+      showGps         = true;
+    } else if (mins <= 5) {
+      stateClass      = 'state-amber';
+      accentColor     = 'var(--amber)';
+      cardTimeStr     = trip.dep;
+      cardMinsStr     = mins;
+      cardMinsLabel   = 'min';
+      cardStatusText  = isAM ? 'Departing Soon' : 'Leaving Soon';
+      cardStatusColor = 'var(--amber)';
+      showGps         = true;
+    } else {
+      stateClass      = isAM ? 'state-green' : 'state-blue';
+      accentColor     = isAM ? 'var(--green)' : 'var(--blue)';
+      cardTimeStr     = trip.dep;
+      cardMinsStr     = mins < 60 ? mins : fmtMM(mins);
+      cardMinsLabel   = mins < 60 ? 'min' : 'hrs';
+      cardStatusText  = 'Scheduled';
+      cardStatusColor = accentColor;
+      showGps         = true;
+    }
+
+    detailLine = isAM
+      ? `Arrives office <strong>${trip.arr}</strong>`
+      : `Arrives Gilmore <strong>${trip.arr}</strong>`;
+
+    gpsLine = showGps
+      ? `<br><span style="font-size:11px">Times based on schedule · <a class="card-gps" href="https://cloud.samsara.com/o/37184/fleet/viewer/CFGdOFhQvtpvzFVpJhar" target="_blank">● Check live GPS</a></span>`
+      : '';
+
+
+    // Update progress tracker — check current AND previous trip for en-route
+    const prevTrip = nextIdx > 0 ? sched[nextIdx - 1] : null;
+    const enRouteTrip = prevTrip && minsLeft(prevTrip.dep, now) <= 0
+      && minsLeft(prevTrip.arr.replace('~',''), now) > -2
+      ? prevTrip : null;
+    updateProgressTracker(isAM, enRouteTrip || trip, now);
+
+    card.className = `next-card ${stateClass}`;
+    content.innerHTML = `
+      <div class="card-label">${isAM ? 'Next Departure from Gilmore' : 'Next Departure from Office'}</div>
+      <div class="card-route-line">
+        <span>${labelFrom}</span>
+        <span class="arrow">→</span>
+        <span>${labelTo}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-left">
+          <div class="card-time" style="color:${accentColor}">${cardTimeStr}</div>
+          <div class="card-detail">${detailLine}${gpsLine}</div>
+        </div>
+        <div class="card-right">
+          <div class="card-mins" style="color:${accentColor}">${cardMinsStr}</div>
+          <span class="card-mins-label">${cardMinsLabel}</span>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="card-status" style="color:${cardStatusColor}">
+          <div class="card-status-dot"></div> ${cardStatusText}
+        </div>
+      </div>
+    `;
+  }
+
+  // ── TRIP LIST ────────────────────────────────────────────────────
+  const list = document.getElementById('trip-list');
+  const upcomingLabel = document.getElementById('upcoming-label');
+  const upcomingCard = document.getElementById('upcoming-card');
+
+  // If no shuttle service, hide shuttle list entirely — bus section takes over
+  if (nextIdx === -1) {
+    upcomingLabel.style.display = 'none';
+    list.innerHTML = '';
+    // Update primary toggle button label
+    const toggleBtn = document.getElementById('toggle-btn');
+    if (toggleBtn) toggleBtn.textContent = '▾ More Bus Departures';
+    // Show secondary shuttle button with smart label
+    const secBtn2 = document.getElementById('toggle-shuttle-btn');
+    if (secBtn2) {
+      secBtn2.style.display = 'block'; secBtn2.style.visibility = 'visible'; secBtn2.textContent = getNextServiceLabel(now); const c2 = document.getElementById('toggle-shuttle-card-inner'); if(c2) c2.style.display='block';
+      secBtn2.textContent = getNextServiceLabel(now);
+    }
+    renderBus(isAM, now, null);
+    updateLastBusWarning(isAM, now);
+    updateResumeNotice(now);
+    const progEl = document.getElementById('shuttle-progress');
+    if (progEl) progEl.classList.remove('visible');
+    const wimcElE = document.getElementById('wimc-section');
+    if (wimcElE) wimcElE.style.display = 'block';
+    const notifyBtnE = document.getElementById('notify-btn');
+    if (notifyBtnE) notifyBtnE.style.display = 'none'; const nwe = document.getElementById('notify-wrapper'); if(nwe) nwe.style.display='none';
+    const gpsBtnE = document.getElementById('gps-btn');
+    if (gpsBtnE) gpsBtnE.style.display = 'none';
+    // Still show progress tracker if last shuttle just departed
+    const lastTrip = sched[sched.length - 1];
+    const lastDepMins = minsLeft(lastTrip.dep, now);
+    const lastArrMins = minsLeft(lastTrip.arr.replace('~',''), now);
+    if (lastDepMins <= 0 && lastArrMins > -2) {
+      updateProgressTracker(isAM, lastTrip, now);
+    } else {
+      const progElE = document.getElementById('shuttle-progress');
+      if (progElE) progElE.classList.remove('visible');
+    }
+    return;
+  }
+
+  // Shuttle is active — reset button label and hide secondary
+  const toggleBtnActive = document.getElementById('toggle-btn');
+  if (toggleBtnActive) toggleBtnActive.textContent = '▾ Full Schedule';
+  const secBtn = document.getElementById('toggle-shuttle-btn');
+  if (secBtn) { secBtn.style.display = 'none'; const hc = document.getElementById('toggle-shuttle-card-inner'); if(hc) hc.style.display='none'; }
+  document.getElementById('full-schedule-secondary').classList.remove('open');
+
+  upcomingLabel.style.display = '';
+  upcomingLabel.textContent = 'Upcoming';
+
+  // Show last 1 + next 4
+  const start = Math.max(0, nextIdx - 1);
+  const rows  = sched.slice(start, nextIdx + 4);
+
+  list.innerHTML = rows.map(trip => {
+    const mins  = minsLeft(trip[trackKey], now);
+    const isNext = sched.indexOf(trip) === nextIdx;
+    const isPast = mins !== null && (mins < -2 || (isNext && mins <= 0));
+    const isNextPM = isNext && !isAM;
+
+    let rowCls = isPast ? 'is-past' : isNext ? (isAM ? 'is-next' : 'is-next-pm') : '';
+    let badge = '';
+    let miniRingHtml = '';
+
+    if (isPast) {
+      badge = `<span class="trip-badge badge-past">done</span>`;
+    } else if (isNext) {
+      badge = `<span class="trip-badge ${isAM ? 'badge-next-am' : 'badge-next-pm'}">next</span>`;
+    } else if (mins !== null && mins <= 20 && mins > 0) {
+      badge = `<span class="trip-badge badge-soon">${mins}m</span>`;
+    }
+
+    // Mini ring for upcoming trips (not past, not next — next has big ring)
+    if (!isPast && !isNext && mins !== null && mins > 0 && mins <= 90) {
+      const color = mins <= 10 ? 'var(--amber)' : (isAM ? 'var(--green)' : 'var(--blue)');
+      miniRingHtml = `<div class="trip-mini-bar">
+        <div>
+          <div class="mini-label" style="color:${color}">${mins}</div>
+          <span class="mini-unit">min</span>
+        </div>
+      </div>`;
+    }
+
+    const primaryTime  = isAM ? trip.dep  : trip.dep;
+    const secondaryLbl = isAM
+      ? `arrives office ${trip.arr}`
+      : `arrives Gilmore ${trip.arr}`;
+
+    return `<div class="trip-row ${rowCls}">
+      <div class="trip-time">${primaryTime}</div>
+      <div class="trip-arrow">→</div>
+      <div class="trip-dest">
+        <strong>${isAM ? '4601 Canada Way' : 'Gilmore Station'}</strong>
+        ${secondaryLbl}
+      </div>
+      ${miniRingHtml || badge}
+    </div>`;
+  }).join('');
+
+  // ── FULL SCHEDULE (if open) ───────────────────────────────────────
+  if (document.getElementById('full-schedule').classList.contains('open')) renderFullSchedule();
+
+  // ── BUS SECTION ──────────────────────────────────────────────────
+  let nextShuttleMins = null;
+  if (nextIdx !== -1) {
+    nextShuttleMins = minsLeft(sched[nextIdx][trackKey], now);
+  }
+  renderBus(isAM, now, nextShuttleMins);
+
+  // ── SUPPLEMENTARY FEATURES ───────────────────────────────────────
+  updateGpsVisibility(now, nextIdx, isAM);
+  updateLastBusWarning(isAM, now);
+  updateResumeNotice(now);
+
+  // Show WIMC for PM direction or after hours
+  const wimcEl = document.getElementById('wimc-section');
+  if (wimcEl) wimcEl.style.display = 'block';
+
+  // Update notify button visibility — only when shuttle is active
+  const notifyBtn = document.getElementById('notify-btn');
+  if (notifyBtn) {
+    const hasUpcoming = nextIdx !== -1 && nextShuttleMins !== null && nextShuttleMins > 10;
+    notifyBtn.style.display = hasUpcoming ? 'block' : 'none';
+    if (!hasUpcoming && notifyScheduled) {
+      clearTimeout(notifyTimer);
+      notifyScheduled = false;
+      notifyBtn.textContent = '🔔 Remind me 10 min before next shuttle';
+      notifyBtn.classList.remove('active');
+    }
+  }
+}
+
+function renderFullSchedule() {
+  const isAM = dir === 'am';
+  const now  = getNow();
+  const h    = now.getHours(), mn = now.getMinutes();
+  const total = h * 60 + mn;
+  const MIDDAY   = 9 * 60 + 55;
+  const PM_START = 14 * 60 + 57;
+  const shuttleDone = total < 7*60 || (isAM && total > MIDDAY) || (!isAM && total > 19*60 + 43);
+  const secondaryBtn = document.getElementById('toggle-shuttle-btn');
+
+  // If shuttle is done for the day, show bus schedule instead
+  if (shuttleDone) {
+    const busSched = isAM ? BUS_WD_TO : BUS_WD_FROM;
+    document.getElementById('sched-head').innerHTML = isAM
+      ? `<tr><th>Bus arrives Wayburne</th><th>From Brentwood</th></tr>`
+      : `<tr><th>Bus departs Wayburne</th><th>To Brentwood</th></tr>`;
+    document.getElementById('sched-body').innerHTML = busSched.map(t => {
+      const mins = minsLeft(t, now);
+      const isPast = mins !== null && mins < 0;
+      const cls = isAM ? 'col-hl' : 'col-hl-pm';
+      return `<tr style="${isPast ? 'opacity:.35' : ''}">
+        <td class="${cls}">${t}</td>
+        <td>${isAM ? '→ Wayburne' : '→ Brentwood'}</td>
+      </tr>`;
+    }).join('');
+    // Show the secondary shuttle schedule button with smart label
+    if (secondaryBtn) {
+      secondaryBtn.style.display = 'block';
+      secondaryBtn.textContent = getNextServiceLabel(now);
+    }
+    return;
+  }
+
+  // Shuttle is active — hide secondary button
+  if (secondaryBtn) secondaryBtn.style.display = 'none';
+
+  // Normal shuttle schedule
+  const sched = isAM ? AM : PM;
+  document.getElementById('sched-head').innerHTML = isAM
+    ? `<tr><th>Gilmore Departs</th><th>4601 Arrives</th></tr>`
+    : `<tr><th>4601 Departs</th><th>Gilmore Arrives</th></tr>`;
+
+  const trackKey = isAM ? 'dep' : 'dep';
+  document.getElementById('sched-body').innerHTML = sched.map(trip => {
+    const mins = minsLeft(trip[trackKey], now);
+    const isPast = mins !== null && (mins < -2 || (isNext && mins <= 0));
+    const cls = isAM ? 'col-hl' : 'col-hl-pm';
+    return `<tr style="${isPast ? 'opacity:.35' : ''}">
+      <td class="${cls}">${trip.dep}</td>
+      <td>${trip.arr}</td>
+    </tr>`;
+  }).join('');
+}
+
+
+
+// ── SERVICE STATUS (shared storage) ──────────────────────────────
+const APP_STATUS_KEY = 'shuttle-status';
+let appSuspended = false;
+
+async function checkAppServiceStatus() {
+  try {
+    const result = await window.storage.get(APP_STATUS_KEY, true);
+    if (!result) { appSuspended = false; updateSuspensionUI(); return; }
+    const status = JSON.parse(result.value);
+    const today  = new Date().toDateString();
+    // Auto-clear if from a previous day
+    if (status.date !== today) {
+      appSuspended = false;
+      updateSuspensionUI();
+      return;
+    }
+    appSuspended = status.suspended || false;
+    const sub = document.getElementById('app-suspended-sub');
+    if (sub && status.reason) {
+      sub.textContent = `${status.reason} · See Route 123 bus below`;
+    }
+    // Show resumed notice if service just resumed
+    const resumedEl = document.getElementById('app-resumed-notice');
+    if (resumedEl) {
+      resumedEl.classList.toggle('visible', status.resumed === true);
+    }
+    updateSuspensionUI();
+  } catch(e) {
+    appSuspended = false;
+    updateSuspensionUI();
+  }
+}
+
+function updateSuspensionUI() {
+  const banner = document.getElementById('app-suspended-banner');
+  if (banner) banner.classList.toggle('visible', appSuspended);
+  // If suspended, also update main card
+  if (appSuspended) {
+    const card = document.getElementById('next-card');
+    const content = document.getElementById('card-content');
+    if (card && content) {
+      card.className = 'next-card state-muted';
+      content.innerHTML = `<div class="card-icon-state">
+        <div class="card-icon-state-icon">🚫</div>
+        <div class="card-icon-state-title">Shuttle Suspended</div>
+        <div class="card-icon-state-sub">See bus option below</div>
+      </div>`;
+    }
+    const list = document.getElementById('trip-list');
+    const label = document.getElementById('upcoming-label');
+    if (list) list.innerHTML = '';
+    if (label) label.style.display = 'none';
+  }
+}
+
+
+// ── SHUTTLE PROGRESS TRACKER ─────────────────────────────────────
+function updateProgressTracker(isAM, trip, now) {
+  const progressEl = document.getElementById('shuttle-progress');
+  if (!progressEl) return;
+
+  // Only show when shuttle is en route (departed up to journey duration ago)
+  // AM: 10 min journey. PM: ~15 min journey.
+  const journeyMins = isAM ? 10 : 15;
+  const depMins  = minsLeft(trip.dep, now);  // negative when departed
+  const arrMins  = minsLeft(trip.arr.replace('~',''), now);
+
+  // Show only when departed (depMins <= 0) and not yet arrived (arrMins > -2)
+  if (depMins > 0 || arrMins < -2) {
+    progressEl.classList.remove('visible');
+    return;
+  }
+
+  progressEl.classList.add('visible');
+
+  // Progress: 0 = just departed, 1 = arrived
+  const elapsed  = Math.abs(depMins);          // mins since departure
+  const pct      = Math.min(1, elapsed / journeyMins);
+  const pctStr   = (pct * 100).toFixed(1) + '%';
+
+  document.getElementById('progress-fill').style.width = pctStr;
+  const busEl = document.getElementById('progress-bus');
+  busEl.style.left = pctStr;
+  // Flip bus to face direction of travel
+  busEl.style.transform = isAM
+    ? 'translate(-50%, -50%) scaleX(-1)'  // AM: flip to face right (→ office)
+    : 'translate(-50%, -50%) scaleX(1)';  // PM: already faces left (→ Gilmore)
+
+  // Stop labels
+  const fromLabel = isAM ? 'Gilmore\nStation' : '4601\nCanada Way';
+  const toLabel   = isAM ? '4601\nCanada Way' : 'Gilmore\nStation';
+  document.getElementById('prog-from').innerHTML = isAM ? 'Gilmore<br>Station' : '4601<br>Canada Way';
+  document.getElementById('prog-to').innerHTML   = isAM ? '4601<br>Canada Way' : 'Gilmore<br>Station';
+
+  // ETA
+  const etaEl = document.getElementById('progress-eta');
+  if (arrMins <= 0 && arrMins >= -2) {
+    etaEl.innerHTML = '🚐 <strong>Shuttle has arrived</strong> at ' + (isAM ? '4601 Canada Way' : 'Gilmore Station');
+    document.getElementById('progress-fill').style.width = '100%';
+    const busElArr = document.getElementById('progress-bus');
+    busElArr.style.left = '100%';
+    busElArr.style.transform = isAM
+      ? 'translate(-50%, -50%) scaleX(-1)'
+      : 'translate(-50%, -50%) scaleX(1)';
+  } else if (arrMins === 1) {
+    etaEl.innerHTML = 'Arriving in <strong>1 min</strong> · Schedule estimate';
+  } else {
+    etaEl.innerHTML = `Arriving in <strong>${arrMins} min</strong> · Schedule estimate`;
+  }
+}
+
+
+// ── LIVE GPS VISIBILITY ───────────────────────────────────────────
+function updateGpsVisibility(now, nextIdx, isAM) {
+  const btn = document.getElementById('gps-btn');
+  if (!btn) return;
+  // Only show during active shuttle service windows on weekdays
+  const h = now.getHours(), m = now.getMinutes();
+  const total = h * 60 + m;
+  const inAMService = total >= 7*60 && total <= 9*60+55;
+  const inPMService = total >= 14*60+57 && total <= 19*60+43;
+  const serviceActive = (inAMService || inPMService) && nextIdx !== -1;
+  btn.style.display = serviceActive ? 'flex' : 'none';
+}
+
+// ── NOTIFICATION SUPPORT ─────────────────────────────────────────
+let notifyTimer = null;
+let notifyScheduled = false;
+
+function toggleNotification() {
+  const btn = document.getElementById('notify-btn');
+  if (notifyScheduled) {
+    clearTimeout(notifyTimer);
+    notifyScheduled = false;
+    btn.textContent = '🔔 Remind me 10 min before next shuttle';
+    btn.classList.remove('active');
+    return;
+  }
+  if (!('Notification' in window)) {
+    alert('Notifications are not supported in this browser. Try opening the app in Safari.');
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm !== 'granted') {
+      alert('Please allow notifications to use this feature.');
+      return;
+    }
+    scheduleNotification();
+  });
+}
+
+function scheduleNotification() {
+  const now = getNow();
+  const isAM = dir === 'am';
+  const sched = isAM ? AM : PM;
+  const trackKey = isAM ? 'dep' : 'dep';
+
+  let nextTrip = null;
+  for (const trip of sched) {
+    const m = minsLeft(trip[trackKey], now);
+    if (m !== null && m >= 10) { nextTrip = trip; break; }
+  }
+
+  if (!nextTrip) {
+    alert('No upcoming shuttle to remind you about.');
+    return;
+  }
+
+  const tripTime = parseT(nextTrip[trackKey]);
+  const notifyAt = new Date(tripTime.getTime() - 10 * 60000);
+  const msUntil = notifyAt - now;
+
+  if (msUntil <= 0) {
+    alert('Next shuttle is less than 10 minutes away!');
+    return;
+  }
+
+  const btn = document.getElementById('notify-btn');
+  notifyTimer = setTimeout(() => {
+    const label = isAM
+      ? `Shuttle arriving at 4601 Canada Way at ${nextTrip.arr}`
+      : `Shuttle departing 4601 Canada Way at ${nextTrip.dep}`;
+    new Notification('🚐 Clio Shuttle — 10 min away', { body: label, icon: '' });
+    notifyScheduled = false;
+    btn.textContent = '🔔 Remind me 10 min before next shuttle';
+    btn.classList.remove('active');
+  }, msUntil);
+
+  notifyScheduled = true;
+  const minsUntilNotify = Math.round(msUntil / 60000);
+  const timeStr = isAM ? nextTrip.arr : nextTrip.dep;
+  btn.textContent = `🔔 Reminder set for ${timeStr} (in ~${minsUntilNotify} min) — tap to cancel`;
+  btn.classList.add('active');
+}
+
+// ── LAST BUS WARNING ─────────────────────────────────────────────
+function updateLastBusWarning(isAM, now) {
+  const warning = document.getElementById('last-bus-warning');
+  const text    = document.getElementById('last-bus-text');
+  const sched   = getBusSchedule(isAM, now);
+  if (!sched || sched.length === 0) { warning.classList.remove('visible'); return; }
+
+  // Find last bus and how many buses remain
+  const remaining = sched.filter(t => {
+    const m = minsLeft(t, now);
+    return m !== null && m >= 0;
+  });
+
+  if (remaining.length === 0) { warning.classList.remove('visible'); return; }
+
+  const lastBusTime = remaining[remaining.length - 1];
+  const minsToLast  = minsLeft(lastBusTime, now);
+
+  // Warn if last bus is within 30 minutes
+  if (remaining.length <= 2 && minsToLast <= 30) {
+    warning.classList.add('visible');
+    const dirLabel = isAM ? 'to the office' : 'to Brentwood';
+    text.innerHTML = remaining.length === 1
+      ? `<strong>Last bus of the day</strong> ${dirLabel} departs at ${lastBusTime} — ${minsToLast} min`
+      : `<strong>Last 2 buses</strong> ${dirLabel} — final departure at ${lastBusTime}`;
+  } else {
+    warning.classList.remove('visible');
+  }
+}
+
+// ── WEEKEND RESUME NOTICE ─────────────────────────────────────────
+function updateResumeNotice(now) {
+  const notice = document.getElementById('resume-notice');
+  const noService = getNoServiceReason(now);
+  if (!noService) { notice.classList.remove('visible'); return; }
+
+  // Find next Monday (or day after holiday)
+  let next = new Date(now);
+  next.setDate(next.getDate() + 1);
+  while (getNoServiceReason(next)) {
+    next.setDate(next.getDate() + 1);
+  }
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dayName = days[next.getDay()];
+  const dateStr = `${months[next.getMonth()]} ${next.getDate()}`;
+
+  notice.classList.add('visible');
+  notice.innerHTML = `🚐 Shuttle service resumes <strong>${dayName} ${dateStr}</strong> at <strong>7:00 AM</strong> from Gilmore Station`;
+}
+
+// ── NEXT SERVICE DAY NAME ────────────────────────────────────────
+function getNextServiceLabel(now) {
+  let next = new Date(now);
+  next.setDate(next.getDate() + 1);
+  while (getNoServiceReason(next)) {
+    next.setDate(next.getDate() + 1);
+  }
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const isTomorrow = next.getDate() === now.getDate() + 1
+    || (now.getDate() >= 28 && next.getMonth() !== now.getMonth());
+  return isTomorrow
+    ? "🚐 Next Day Shuttle Schedule"
+    : `🚐 ${days[next.getDay()]}s Shuttle Schedule`;
+}
+
+// ── WILL I MAKE IT CALCULATOR ────────────────────────────────────
+// WIMC_MODE: 'skytrain' or 'office'
+let wimcMode = null;
+
+function toggleWimc() {
+  const panel = document.getElementById('wimc-panel');
+  const open  = panel.classList.toggle('open');
+  document.querySelector('.wimc-toggle').textContent = open
+    ? '🤔 Will I make it? ▴'
+    : '🤔 Will I make it?';
+  if (open) renderWimcOptions();
+}
+
+function renderWimcOptions() {
+  const optDiv  = document.getElementById('wimc-options');
+  const label   = document.getElementById('wimc-label');
+  const result  = document.getElementById('wimc-result');
+  result.classList.remove('visible');
+  label.textContent = 'Where are you right now?';
+  wimcMode = null;
+
+  optDiv.innerHTML = `
+    <button class="wimc-option" onclick="selectWimc('skytrain-gilmore', event)">🚇 On Skytrain<br><small>approaching Gilmore</small></button>
+    <button class="wimc-option" onclick="selectWimc('skytrain-brentwood', event)">🚇 On Skytrain<br><small>approaching Brentwood</small></button>
+    <button class="wimc-option" onclick="selectWimc('office-missed', event)">🏢 At the office<br><small>just missed shuttle</small></button>
+    <button class="wimc-option" onclick="selectWimc('office-waiting', event)">🏢 At the office<br><small>planning ahead</small></button>
+  `;
+}
+
+function selectWimc(mode, evt) {
+  // Highlight selected
+  document.querySelectorAll('.wimc-option').forEach(b => b.classList.remove('selected'));
+  (evt || event).target.closest('.wimc-option').classList.add('selected');
+
+  const now    = getNow();
+  const isAM   = dir === 'am';
+  const result = document.getElementById('wimc-result');
+
+  // Check for no-service day first
+  const noServiceWimc = getNoServiceReason(now);
+  if (noServiceWimc) {
+    result.className = 'wimc-result visible toss-up';
+    result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+      <span class="wimc-result-title">No Shuttle Today</span>
+      <span class="wimc-result-sub">${noServiceWimc.reason} — no shuttle service. Take Route 123 bus from Canada Way @ Wayburne. Service resumes ${noServiceWimc.resume}.</span>`;
+    return;
+  }
+
+  // Key timings
+  // Skytrain frequency: ~3-4 min, use 4 min worst case
+  // Walk Gilmore → shuttle pickup: 3 min
+  // Walk office → WB bus stop: 2 min
+  // If at Brentwood on skytrain: 4 min to Gilmore + 3 min walk = 7 min total to shuttle
+  // If approaching Gilmore: 4 min to arrive + 3 min walk = ~5-7 min to shuttle
+
+  const GILMORE_ARRIVE_MINS  = 4;  // worst case next train stop
+  const GILMORE_WALK_MINS    = 3;  // Gilmore station → shuttle pickup
+  const BRENTWOOD_ARRIVE_MINS= 4;  // already at/near Brentwood
+  const BRENTWOOD_WALK_MINS  = 0;  // already at station
+
+  // Find next shuttle (PM = departures from office, AM = arrivals)
+  // For Skytrain users heading to office, shuttle departs Gilmore (AM schedule dep)
+  const shuttleSched = AM; // skytrain = always trying to get to office
+  let nextShuttleMins = null;
+  for (const trip of shuttleSched) {
+    const m = minsLeft(trip.dep, now); // departs Gilmore
+    if (m !== null && m >= 0) { nextShuttleMins = m; break; }
+  }
+
+  // Find next bus to office (BUS_WD_TO = arrives Wayburne)
+  const busSched = getBusSchedule(true, now);
+  let nextBusMins = null;
+  for (const t of busSched) {
+    const m = minsLeft(t, now);
+    if (m !== null && m >= 0) { nextBusMins = m; break; }
+  }
+
+  // Find next bus FROM office (outbound)
+  const busSchedOut = getBusSchedule(false, now);
+  let nextBusOutMins = null;
+  for (const t of busSchedOut) {
+    const m = minsLeft(t, now);
+    if (m !== null && m >= 0) { nextBusOutMins = m; break; }
+  }
+
+  // Find next PM shuttle FROM office
+  let nextShuttleOutMins = null;
+  for (const trip of PM) {
+    const m = minsLeft(trip.dep, now);
+    if (m !== null && m >= -2) { nextShuttleOutMins = m; break; }
+  }
+
+  result.className = 'wimc-result visible';
+
+  if (mode === 'skytrain-gilmore') {
+    // Currently on train, Gilmore is next stop
+    // Time to catch shuttle = ~4 min to arrive + 3 min walk = 7 min minimum
+    const timeNeeded = GILMORE_ARRIVE_MINS + GILMORE_WALK_MINS;
+    if (nextShuttleMins === null) {
+      result.classList.add('go-brentwood');
+      result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+        <span class="wimc-result-title">Head to Brentwood</span>
+        <span class="wimc-result-sub">No more shuttles today. Stay on the train to Brentwood and take the #123 bus${nextBusMins !== null ? ` — next bus in ${nextBusMins} min` : ''}.</span>`;
+    } else if (nextShuttleMins >= timeNeeded) {
+      result.classList.add('go-gilmore');
+      result.innerHTML = `<span class="wimc-result-icon">✅</span>
+        <span class="wimc-result-title">Get off at Gilmore</span>
+        <span class="wimc-result-sub">Shuttle departs in ${nextShuttleMins} min — you have time! (~${timeNeeded} min to reach the pickup).</span>`;
+    } else if (nextBusMins !== null && (nextBusMins + BRENTWOOD_ARRIVE_MINS) < nextShuttleMins + 5) {
+      result.classList.add('go-brentwood');
+      result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+        <span class="wimc-result-title">Stay on to Brentwood</span>
+        <span class="wimc-result-sub">Shuttle departs in ${nextShuttleMins} min — too tight. Next bus from Brentwood in ~${nextBusMins} min is your better option.</span>`;
+    } else {
+      result.classList.add('toss-up');
+      result.innerHTML = `<span class="wimc-result-icon">⚡</span>
+        <span class="wimc-result-title">It's tight — your call</span>
+        <span class="wimc-result-sub">Shuttle in ${nextShuttleMins} min, you need ~${timeNeeded} min. Could make it if you walk fast, or stay on to Brentwood for the bus.</span>`;
+    }
+
+  } else if (mode === 'skytrain-brentwood') {
+    // At Brentwood — one stop from Gilmore = ~4 min back
+    const timeToGilmoreShuttle = GILMORE_ARRIVE_MINS + GILMORE_WALK_MINS + 4; // extra train back
+    if (nextShuttleMins === null || nextShuttleMins < timeToGilmoreShuttle) {
+      result.classList.add('go-brentwood');
+      result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+        <span class="wimc-result-title">Take the bus from Brentwood</span>
+        <span class="wimc-result-sub">${nextShuttleMins !== null ? `Shuttle departs in ${nextShuttleMins} min — not enough time to get back to Gilmore.` : 'No more shuttles today.'} Next #123 bus${nextBusMins !== null ? ` in ${nextBusMins} min` : ' coming soon'}.</span>`;
+    } else {
+      result.classList.add('go-gilmore');
+      result.innerHTML = `<span class="wimc-result-icon">🚇</span>
+        <span class="wimc-result-title">Go back one stop to Gilmore</span>
+        <span class="wimc-result-sub">Shuttle departs in ${nextShuttleMins} min — worth heading back. Takes ~4 min + 3 min walk to reach the pickup.</span>`;
+    }
+
+  } else if (mode === 'office-missed') {
+    // Just missed shuttle — compare next shuttle vs bus
+    if (nextShuttleOutMins === null && nextBusOutMins === null) {
+      result.classList.add('toss-up');
+      result.innerHTML = `<span class="wimc-result-icon">🌙</span>
+        <span class="wimc-result-title">No more transit options today</span>
+        <span class="wimc-result-sub">Both shuttle and bus service have ended for the day.</span>`;
+    } else if (nextShuttleOutMins === null) {
+      result.classList.add('take-bus');
+      result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+        <span class="wimc-result-title">Walk to the bus stop</span>
+        <span class="wimc-result-sub">No more shuttles today. Next #123 bus departs Wayburne in ${nextBusOutMins} min — it's only a 2 min walk east on Canada Way.</span>`;
+    } else if (nextBusOutMins === null) {
+      result.classList.add('wait-shuttle');
+      result.innerHTML = `<span class="wimc-result-icon">🚐</span>
+        <span class="wimc-result-title">Wait for the next shuttle</span>
+        <span class="wimc-result-sub">No more buses today. Next shuttle departs in ${nextShuttleOutMins} min.</span>`;
+    } else if (nextBusOutMins + 2 < nextShuttleOutMins) {
+      // Bus is faster (add 2 min walk time)
+      result.classList.add('take-bus');
+      result.innerHTML = `<span class="wimc-result-icon">🚌</span>
+        <span class="wimc-result-title">Walk to the bus — it's faster</span>
+        <span class="wimc-result-sub">Bus departs in ${nextBusOutMins} min (2 min walk). Next shuttle not until ${nextShuttleOutMins} min. Save ${nextShuttleOutMins - nextBusOutMins - 2} minutes.</span>`;
+    } else if (nextShuttleOutMins <= 8) {
+      result.classList.add('wait-shuttle');
+      result.innerHTML = `<span class="wimc-result-icon">🚐</span>
+        <span class="wimc-result-title">Wait for the shuttle</span>
+        <span class="wimc-result-sub">Next shuttle in ${nextShuttleOutMins} min — not worth walking to the bus stop. Drops you right at Gilmore too.</span>`;
+    } else {
+      result.classList.add('toss-up');
+      result.innerHTML = `<span class="wimc-result-icon">⚡</span>
+        <span class="wimc-result-title">Either works</span>
+        <span class="wimc-result-sub">Bus in ${nextBusOutMins} min (2 min walk) or shuttle in ${nextShuttleOutMins} min. Bus saves you the wait but adds a short walk.</span>`;
+    }
+
+  } else if (mode === 'office-waiting') {
+    // Planning ahead — show both options side by side
+    const shuttleStr = nextShuttleOutMins !== null ? `${nextShuttleOutMins} min` : 'no more today';
+    const busStr = nextBusOutMins !== null ? `${nextBusOutMins} min (+ 2 min walk)` : 'no more today';
+    result.classList.add('toss-up');
+    result.innerHTML = `<span class="wimc-result-icon">📊</span>
+      <span class="wimc-result-title">Your options</span>
+      <span class="wimc-result-sub">
+        🚐 <strong>Next shuttle:</strong> ${shuttleStr}<br>
+        🚌 <strong>Next bus:</strong> ${busStr}<br><br>
+        Shuttle drops at Gilmore directly. Bus needs a 2 min walk to WB stop on Canada Way.
+      </span>`;
+  }
+}
+
+
+// ── TEST MODE ─────────────────────────────────────────────────────
+let testTime = null;  // null = use real time
+let titleTapCount = 0;
+let titleTapTimer = null;
+
+function handleTitleTap() {
+  titleTapCount++;
+  clearTimeout(titleTapTimer);
+  titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2000);
+  if (titleTapCount >= 5) {
+    titleTapCount = 0;
+    const bar = document.getElementById('test-bar');
+    bar.classList.toggle('visible');
+  }
+}
+
+function setTestTime(h, m) {
+  const now = getNow();
+  // Always use a weekday as base — find next Monday if today is weekend
+  const day = now.getDay();
+  if (day === 0) now.setDate(now.getDate() + 1); // Sun → Mon
+  if (day === 6) now.setDate(now.getDate() + 2); // Sat → Mon
+  now.setHours(h, m, 0, 0);
+  testTime = now;
+  // Highlight active button
+  document.querySelectorAll('.test-time-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.test-time-btn').classList.add('active');
+  // Update dir based on test time
+  setDir(h >= 12 ? 'pm' : 'am');
+  update();
+}
+
+
+async function testAppSuspend() {
+  try {
+    const today = new Date().toDateString();
+    const result = await window.storage.set('shuttle-status', JSON.stringify({
+      suspended: true, reason: 'Test suspension', date: today
+    }), true);
+    if (!result) { alert('Storage write failed — try publishing the app first'); return; }
+    await update();
+  } catch(e) {
+    alert('Storage error: ' + e.message + '\n\nTip: Publish the app and open in Safari to test this feature.');
+  }
+}
+
+async function testAppResume() {
+  try {
+    const today = new Date().toDateString();
+    const result = await window.storage.set('shuttle-status', JSON.stringify({
+      suspended: false, resumed: true, date: today
+    }), true);
+    if (!result) { alert('Storage write failed — try publishing the app first'); return; }
+    await update();
+  } catch(e) {
+    alert('Storage error: ' + e.message + '\n\nTip: Publish the app and open in Safari to test this feature.');
+  }
+}
+
+function resetTestTime() {
+  testTime = null;
+  document.querySelectorAll('.test-time-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('test-bar').classList.remove('visible');
+  autoDir();
+  update();
+}
+
+// Override Date usage — patch getNow() used throughout
+function getNow() {
+  return testTime ? new Date(testTime.getTime()) : new Date();
+}
+
+// ── AUTO-DIRECTION ───────────────────────────────────────────────────
+function autoDir() {
+  const h = getNow().getHours();
+  setDir(h >= 12 ? 'pm' : 'am');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+autoDir();
+updateClock();
+setInterval(updateClock, 1000);
+setInterval(update, 30000);
+// Tick every second just to keep the ring smooth when < 10 min
+setInterval(() => {
+  const now = getNow();
+  const isAM = dir === 'am';
+  const sched = isAM ? AM : PM;
+  const trackKey = isAM ? 'dep' : 'dep';
+  let nextIdx = -1;
+  for (let i = 0; i < sched.length; i++) {
+    if (minsLeft(sched[i][trackKey], now) >= -1) { nextIdx = i; break; }
+  }
+  if (nextIdx === -1) return;
+  const mins = minsLeft(sched[nextIdx][trackKey], now);
+  // Only re-render every second when close
+  if (mins !== null && mins <= 10) update();
+}, 1000);
+
+</script>
+</body>
+</html>
